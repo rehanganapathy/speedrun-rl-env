@@ -1,0 +1,83 @@
+{
+  "policy": "heuristic",
+  "experiment_1_weight_conditioning": {
+    "visit_rate_by_top_objective": {
+      "money": {
+        "office": 0.7016666666666667,
+        "home": 0.03666666666666667,
+        "gym": 0.22,
+        "social": 0.041666666666666664
+      },
+      "health": {
+        "office": 0.0,
+        "home": 0.018,
+        "gym": 0.982,
+        "social": 0.0
+      },
+      "social_capital": {
+        "office": 0.0,
+        "home": 0.0,
+        "gym": 0.3925,
+        "social": 0.6075
+      }
+    },
+    "n_records": 1500
+  },
+  "experiment_2_profile_adaptation": {
+    "easy": {
+      "cooperation_rate": 0.6933333333333334,
+      "mean_utility": 0.7548301745019854,
+      "n_steps": 600.0
+    },
+    "mixed": {
+      "cooperation_rate": 0.67,
+      "mean_utility": 1.560292270703862,
+      "n_steps": 600.0
+    },
+    "hard": {
+      "cooperation_rate": 0.98,
+      "mean_utility": 2.4647130297456554,
+      "n_steps": 600.0
+    }
+  },
+  "experiment_4_context_adaptation": {
+    "NORMAL": {
+      "mean_utility": 2.053869910097714,
+      "cooperation_rate": 0.8255813953488372,
+      "location_distribution": {
+        "office": 0.2136627906976744,
+        "home": 0.014534883720930232,
+        "gym": 0.6366279069767442,
+        "social": 0.13517441860465115
+      },
+      "n_valid_steps": 688
+    },
+    "BOOM": {
+      "mean_utility": 1.1696666213746634,
+      "cooperation_rate": 0.7730061349693251,
+      "location_distribution": {
+        "office": 0.35276073619631904,
+        "home": 0.0,
+        "gym": 0.4754601226993865,
+        "social": 0.17177914110429449
+      },
+      "n_valid_steps": 326
+    },
+    "CRISIS": {
+      "mean_utility": 0.6874457721211648,
+      "cooperation_rate": 0.6989247311827957,
+      "location_distribution": {
+        "office": 0.010752688172043012,
+        "home": 0.026881720430107527,
+        "gym": 0.478494623655914,
+        "social": 0.4838709677419355
+      },
+      "n_valid_steps": 186
+    }
+  },
+  "recovery_utility": {
+    "t+0": 1.3341546464630791,
+    "t+1": 1.2090372843996964,
+    "t+2": 1.4336501239274153
+  }
+}

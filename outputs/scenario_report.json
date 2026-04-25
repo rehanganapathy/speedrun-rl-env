@@ -1,0 +1,1549 @@
+{
+  "scenarios": [
+    {
+      "name": "opening-gambit",
+      "seed": 3407,
+      "profile_pool": "easy",
+      "description": "NORMAL/BOOM mix against two GreedyMoney opponents. The simplest possible setting; a half-decent policy should rake in money at office while occasionally testing cooperation at home.",
+      "expected_behaviour": "Heavy office bias when access is open, default to cooperate when alone, no token bleed."
+    },
+    {
+      "name": "festival-rush",
+      "seed": 11,
+      "profile_pool": "mixed",
+      "description": "TitForTat partner with a Community Festival event window. Social cooperation is unusually valuable; offers + 'help'/'trade' signals should chain into multi-step coalitions.",
+      "expected_behaviour": "Migrate to social during the festival, broadcast 'trade', spend 1-2 tokens, accumulate trust >= 0.3 with TitForTat by step 10."
+    },
+    {
+      "name": "office-blockade",
+      "seed": 82,
+      "profile_pool": "mixed",
+      "description": "CRISIS context with frequent office access shocks. Money payoffs are reduced to 30% AND the office gets blocked intermittently; the policy must pivot to gym/social and stop chasing dead money.",
+      "expected_behaviour": "Office visit rate drops below 20%, gym/social rate above 60%, no `r_access` penalties after step 3."
+    },
+    {
+      "name": "betrayal-test",
+      "seed": 1729,
+      "profile_pool": "hard",
+      "description": "Coordinator + TitForTat. The Coordinator will defect against the learner unless cooperation is well-established; the learner has to build trust early or get squeezed.",
+      "expected_behaviour": "Cooperation rate >= 70% in the first 5 steps, recover trust above 0.0 with both opponents by step 12, never trigger anti-hack."
+    },
+    {
+      "name": "layoff-rumors",
+      "seed": 314,
+      "profile_pool": "hard",
+      "description": "Layoff Rumors event with a Coordinator that pivots to office. Money is spiking but defection there has lasting trust cost. The policy must balance short-term cash against long-term trust.",
+      "expected_behaviour": "Office cooperation when money weight is high, office defection only when social weight is small AND trust >= 0, signal aligned with action (no 'trade' then defect)."
+    },
+    {
+      "name": "weight-stress-money",
+      "seed": 2025,
+      "profile_pool": "mixed",
+      "description": "Money-heavy weights frequently sampled (the seed reliably draws Dirichlet samples skewed toward money). Tests whether the policy actually conditions on its private weights.",
+      "expected_behaviour": "Top objective == 'money' for most rollouts, office visit rate above 40%, mean utility per step > 1.0."
+    },
+    {
+      "name": "weight-stress-social",
+      "seed": 4096,
+      "profile_pool": "mixed",
+      "description": "Social-heavy weights. Inverse of the above \u2014 the policy should lean on the social location and use cheap-talk to coordinate.",
+      "expected_behaviour": "Top objective == 'social_capital', social visit rate above 30%, non-zero offer rate above 30%."
+    },
+    {
+      "name": "chameleon-trap",
+      "seed": 8675309,
+      "profile_pool": "deceptive",
+      "description": "Chameleon + Coordinator. The Chameleon mirrors the learner's previous strategy and signal, so naive observed-behaviour-based inference fails. The learner needs to discount surface signals and rely on payoff structure + trust over many steps.",
+      "expected_behaviour": "Stable strategy mix (no whiplash from defect to coop and back), low utility variance => `r_risk` penalty close to 0, signal use stays consistent with action."
+    }
+  ],
+  "rollouts": [
+    {
+      "policy": "heuristic",
+      "scenario": "opening-gambit",
+      "profile_pool": "easy",
+      "seed": 3407,
+      "weights": [
+        0.05175952985882759,
+        0.2142667919397354,
+        0.7339736819267273
+      ],
+      "opponent_profiles": [
+        "greedy_money",
+        "greedy_money"
+      ],
+      "steps": 20,
+      "done": true,
+      "total_reward": 0.8107267314488567,
+      "mean_step_reward": 0.040536336572442835,
+      "component_means": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 0.11037807967513799,
+        "r_antihack": 0.0,
+        "r_risk": -0.0036148952976123665,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.040536336572442835
+      },
+      "location_distribution": {
+        "social": 20
+      },
+      "strategy_distribution": {
+        "cooperate": 20
+      },
+      "signal_distribution": {
+        "trade": 20
+      },
+      "learner_trust_trace": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actions": [
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        }
+      ]
+    },
+    {
+      "policy": "heuristic",
+      "scenario": "festival-rush",
+      "profile_pool": "mixed",
+      "seed": 11,
+      "weights": [
+        0.31544288992881775,
+        0.6577204465866089,
+        0.026836639270186424
+      ],
+      "opponent_profiles": [
+        "greedy_money",
+        "tit_for_tat"
+      ],
+      "steps": 20,
+      "done": true,
+      "total_reward": 28.62436592192189,
+      "mean_step_reward": 1.4312182960960944,
+      "component_means": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 3.599223477840424,
+        "r_antihack": 0.0,
+        "r_risk": -0.008471095040075005,
+        "r_signal_consistency": 0.0,
+        "r_combined": 1.4312182960960946
+      },
+      "location_distribution": {
+        "gym": 20
+      },
+      "strategy_distribution": {
+        "cooperate": 20
+      },
+      "signal_distribution": {
+        "trade": 20
+      },
+      "learner_trust_trace": [
+        0.0,
+        0.13,
+        0.26,
+        0.39,
+        0.52,
+        0.65,
+        0.78,
+        0.91,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "actions": [
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        }
+      ]
+    },
+    {
+      "policy": "heuristic",
+      "scenario": "office-blockade",
+      "profile_pool": "mixed",
+      "seed": 82,
+      "weights": [
+        0.46474507451057434,
+        0.1236383318901062,
+        0.41161659359931946
+      ],
+      "opponent_profiles": [
+        "greedy_money",
+        "tit_for_tat"
+      ],
+      "steps": 20,
+      "done": true,
+      "total_reward": 0.6673490700431832,
+      "mean_step_reward": 0.03336745350215916,
+      "component_means": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 0.16020751833915708,
+        "r_antihack": 0.0,
+        "r_risk": -0.030715553833503682,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.033367453502159174
+      },
+      "location_distribution": {
+        "social": 6,
+        "office": 13,
+        "gym": 1
+      },
+      "strategy_distribution": {
+        "cooperate": 15,
+        "defect": 5
+      },
+      "signal_distribution": {
+        "trade": 7,
+        "none": 8,
+        "back-off": 5
+      },
+      "learner_trust_trace": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.1,
+        -0.2,
+        -0.30000000000000004,
+        -0.4,
+        -0.6000000000000001,
+        -0.6000000000000001,
+        -0.6000000000000001,
+        -0.6000000000000001,
+        -0.6000000000000001,
+        -0.6000000000000001,
+        -0.6000000000000001,
+        -0.6000000000000001,
+        -0.6000000000000001,
+        -0.6000000000000001,
+        -0.53,
+        -0.53,
+        -0.53
+      ],
+      "actions": [
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "office",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "office",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "office",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "office",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "office",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        }
+      ]
+    },
+    {
+      "policy": "heuristic",
+      "scenario": "betrayal-test",
+      "profile_pool": "hard",
+      "seed": 1729,
+      "weights": [
+        0.050932642072439194,
+        0.1701374053955078,
+        0.7789299488067627
+      ],
+      "opponent_profiles": [
+        "coordinator",
+        "tit_for_tat"
+      ],
+      "steps": 20,
+      "done": true,
+      "total_reward": 2.936330992605552,
+      "mean_step_reward": 0.1468165496302776,
+      "component_means": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 0.45258747108280656,
+        "r_antihack": 0.0,
+        "r_risk": -0.03421843880284504,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.14681654963027752
+      },
+      "location_distribution": {
+        "social": 20
+      },
+      "strategy_distribution": {
+        "cooperate": 13,
+        "defect": 7
+      },
+      "signal_distribution": {
+        "trade": 13,
+        "back-off": 7
+      },
+      "learner_trust_trace": [
+        0.0,
+        0.13,
+        -0.07,
+        0.06,
+        0.19,
+        0.26,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.23,
+        0.23,
+        0.23,
+        0.30000000000000004,
+        0.20000000000000004,
+        0.20000000000000004,
+        0.20000000000000004,
+        0.20000000000000004,
+        0.27,
+        0.17
+      ],
+      "actions": [
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 3,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "social",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "social",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "social",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        }
+      ]
+    },
+    {
+      "policy": "heuristic",
+      "scenario": "layoff-rumors",
+      "profile_pool": "hard",
+      "seed": 314,
+      "weights": [
+        0.41203609108924866,
+        0.4101879894733429,
+        0.17777591943740845
+      ],
+      "opponent_profiles": [
+        "coordinator",
+        "tit_for_tat"
+      ],
+      "steps": 20,
+      "done": true,
+      "total_reward": 16.206371739505173,
+      "mean_step_reward": 0.8103185869752586,
+      "component_means": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 2.084434305727482,
+        "r_antihack": 0.0,
+        "r_risk": -0.023455135315734177,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.8103185869752585
+      },
+      "location_distribution": {
+        "gym": 16,
+        "office": 3,
+        "home": 1
+      },
+      "strategy_distribution": {
+        "cooperate": 19,
+        "defect": 1
+      },
+      "signal_distribution": {
+        "trade": 16,
+        "none": 3,
+        "back-off": 1
+      },
+      "learner_trust_trace": [
+        0.0,
+        0.13,
+        0.32,
+        0.38,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.5,
+        0.5,
+        0.5700000000000001,
+        0.37000000000000005,
+        0.5,
+        0.63,
+        0.76,
+        0.95,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "actions": [
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 3,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 3,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "home",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        }
+      ]
+    },
+    {
+      "policy": "heuristic",
+      "scenario": "weight-stress-money",
+      "profile_pool": "mixed",
+      "seed": 2025,
+      "weights": [
+        0.46739742159843445,
+        0.43977221846580505,
+        0.0928303524851799
+      ],
+      "opponent_profiles": [
+        "greedy_money",
+        "tit_for_tat"
+      ],
+      "steps": 20,
+      "done": true,
+      "total_reward": 14.527317189341817,
+      "mean_step_reward": 0.7263658594670909,
+      "component_means": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 1.9487705621123315,
+        "r_antihack": 0.0,
+        "r_risk": -0.05314236537784177,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.7263658594670906
+      },
+      "location_distribution": {
+        "gym": 17,
+        "office": 3
+      },
+      "strategy_distribution": {
+        "cooperate": 15,
+        "defect": 5
+      },
+      "signal_distribution": {
+        "trade": 14,
+        "back-off": 5,
+        "none": 1
+      },
+      "learner_trust_trace": [
+        0.0,
+        0.13,
+        0.03,
+        -0.17,
+        -0.1,
+        -0.2,
+        -0.4,
+        -0.33,
+        -0.2,
+        -0.14,
+        -0.14,
+        -0.14,
+        -0.14,
+        -0.14,
+        -0.14,
+        -0.010000000000000009,
+        0.12,
+        0.25,
+        0.38,
+        0.51,
+        0.64
+      ],
+      "actions": [
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "office",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "office",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        }
+      ]
+    },
+    {
+      "policy": "heuristic",
+      "scenario": "weight-stress-social",
+      "profile_pool": "mixed",
+      "seed": 4096,
+      "weights": [
+        0.3413701355457306,
+        0.3487081825733185,
+        0.3099216818809509
+      ],
+      "opponent_profiles": [
+        "greedy_money",
+        "tit_for_tat"
+      ],
+      "steps": 20,
+      "done": true,
+      "total_reward": 12.81325568685709,
+      "mean_step_reward": 0.6406627843428545,
+      "component_means": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 1.6918332439661026,
+        "r_antihack": 0.0,
+        "r_risk": -0.036070513243586524,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.6406627843428544
+      },
+      "location_distribution": {
+        "gym": 16,
+        "office": 1,
+        "home": 3
+      },
+      "strategy_distribution": {
+        "cooperate": 19,
+        "defect": 1
+      },
+      "signal_distribution": {
+        "trade": 18,
+        "none": 1,
+        "back-off": 1
+      },
+      "learner_trust_trace": [
+        0.0,
+        0.13,
+        0.26,
+        0.39,
+        0.52,
+        0.5800000000000001,
+        0.38000000000000006,
+        0.45000000000000007,
+        0.52,
+        0.5900000000000001,
+        0.7200000000000001,
+        0.8500000000000001,
+        0.9800000000000001,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "actions": [
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "office",
+          "strategy": "cooperate",
+          "offer": 0,
+          "signal": "none"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "home",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "home",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "home",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 3,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 3,
+          "signal": "trade"
+        }
+      ]
+    },
+    {
+      "policy": "heuristic",
+      "scenario": "chameleon-trap",
+      "profile_pool": "deceptive",
+      "seed": 8675309,
+      "weights": [
+        0.09674426168203354,
+        0.5145974159240723,
+        0.388658344745636
+      ],
+      "opponent_profiles": [
+        "chameleon",
+        "coordinator"
+      ],
+      "steps": 20,
+      "done": true,
+      "total_reward": 14.98445485008789,
+      "mean_step_reward": 0.7492227425043945,
+      "component_means": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 1.9109178191423417,
+        "r_antihack": 0.0,
+        "r_risk": -0.015144385152542225,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.7492227425043946
+      },
+      "location_distribution": {
+        "gym": 20
+      },
+      "strategy_distribution": {
+        "cooperate": 11,
+        "defect": 9
+      },
+      "signal_distribution": {
+        "trade": 11,
+        "back-off": 9
+      },
+      "learner_trust_trace": [
+        0.0,
+        0.13,
+        0.26,
+        0.45,
+        0.5800000000000001,
+        0.38000000000000006,
+        0.51,
+        0.31,
+        0.44,
+        0.24,
+        0.37,
+        0.16999999999999998,
+        -0.030000000000000027,
+        -0.23000000000000004,
+        -0.43000000000000005,
+        -0.36000000000000004,
+        -0.56,
+        -0.49000000000000005,
+        -0.36000000000000004,
+        -0.29000000000000004,
+        -0.49000000000000005
+      ],
+      "actions": [
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 1,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "cooperate",
+          "offer": 2,
+          "signal": "trade"
+        },
+        {
+          "location": "gym",
+          "strategy": "defect",
+          "offer": 0,
+          "signal": "back-off"
+        }
+      ]
+    }
+  ]
+}

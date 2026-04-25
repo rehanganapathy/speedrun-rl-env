@@ -1,0 +1,250 @@
+{
+  "episodes": [
+    {
+      "policy": "heuristic",
+      "profile_pool": "easy",
+      "seed": 3407,
+      "steps": 20,
+      "total_reward": 0.8107267314488567,
+      "mean_reward": 0.040536336572442835,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 0.11037807967513799,
+        "r_antihack": 0.0,
+        "r_risk": -0.0036148952976123665,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.040536336572442835
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "easy",
+      "seed": 3408,
+      "steps": 20,
+      "total_reward": 16.749786152632232,
+      "mean_reward": 0.8374893076316117,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 2.118698219060898,
+        "r_antihack": 0.0,
+        "r_risk": -0.009989979992747436,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.8374893076316117
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "easy",
+      "seed": 3409,
+      "steps": 20,
+      "total_reward": 12.902751581723457,
+      "mean_reward": 0.6451375790861729,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 1.6589137679338457,
+        "r_antihack": 0.0,
+        "r_risk": -0.018427928087365507,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.6451375790861729
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "mixed",
+      "seed": 3407,
+      "steps": 20,
+      "total_reward": 6.8755179197635705,
+      "mean_reward": 0.34377589598817854,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 1.2771613461896778,
+        "r_antihack": 0.0,
+        "r_risk": -0.1670886424876926,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.34377589598817854
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "mixed",
+      "seed": 3408,
+      "steps": 20,
+      "total_reward": 31.917851498322392,
+      "mean_reward": 1.5958925749161197,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 4.064317984580994,
+        "r_antihack": 0.0,
+        "r_risk": -0.0298346189162778,
+        "r_signal_consistency": 0.0,
+        "r_combined": 1.5958925749161197
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "mixed",
+      "seed": 3409,
+      "steps": 20,
+      "total_reward": 23.620699292720374,
+      "mean_reward": 1.1810349646360188,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 2.986012581586838,
+        "r_antihack": 0.0,
+        "r_risk": -0.013370067998716267,
+        "r_signal_consistency": 0.0,
+        "r_combined": 1.1810349646360188
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "hard",
+      "seed": 3407,
+      "steps": 20,
+      "total_reward": 43.04678543991163,
+      "mean_reward": 2.1523392719955816,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 5.636118411980569,
+        "r_antihack": 0.0,
+        "r_risk": -0.10210809279664648,
+        "r_signal_consistency": 0.0,
+        "r_combined": 2.1523392719955816
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "hard",
+      "seed": 3408,
+      "steps": 20,
+      "total_reward": 23.60487545307845,
+      "mean_reward": 1.1802437726539226,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 3.081397870182991,
+        "r_antihack": 0.0,
+        "r_risk": -0.05231537541927409,
+        "r_signal_consistency": 0.0,
+        "r_combined": 1.1802437726539226
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "hard",
+      "seed": 3409,
+      "steps": 20,
+      "total_reward": 23.84691641528947,
+      "mean_reward": 1.1923458207644735,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 3.0159700405597687,
+        "r_antihack": 0.0,
+        "r_risk": -0.014042195459434043,
+        "r_signal_consistency": 0.0,
+        "r_combined": 1.1923458207644735
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "deceptive",
+      "seed": 3407,
+      "steps": 20,
+      "total_reward": 18.758364099074758,
+      "mean_reward": 0.9379182049537379,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 2.7535088932141663,
+        "r_antihack": 0.0,
+        "r_risk": -0.16348535233192868,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.9379182049537379
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "deceptive",
+      "seed": 3408,
+      "steps": 20,
+      "total_reward": 16.628982543038376,
+      "mean_reward": 0.8314491271519188,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 2.1233907479047778,
+        "r_antihack": 0.0,
+        "r_risk": -0.017907172009992364,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.8314491271519188
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "deceptive",
+      "seed": 3409,
+      "steps": 20,
+      "total_reward": 19.18333244025907,
+      "mean_reward": 0.9591666220129534,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 2.4581647336483003,
+        "r_antihack": 0.0,
+        "r_risk": -0.024099271446366748,
+        "r_signal_consistency": 0.0,
+        "r_combined": 0.9591666220129534
+      }
+    }
+  ],
+  "summary": [
+    {
+      "policy": "heuristic",
+      "profile_pool": "deceptive",
+      "episodes": 3,
+      "mean_total_reward": 18.190226360790735,
+      "mean_step_reward": 0.9095113180395367
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "easy",
+      "episodes": 3,
+      "mean_total_reward": 10.154421488601516,
+      "mean_step_reward": 0.5077210744300759
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "hard",
+      "episodes": 3,
+      "mean_total_reward": 30.166192436093183,
+      "mean_step_reward": 1.5083096218046592
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "mixed",
+      "episodes": 3,
+      "mean_total_reward": 20.804689570268778,
+      "mean_step_reward": 1.040234478513439
+    }
+  ]
+}

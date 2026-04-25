@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HMNE — Play</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #1c2330;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #f78166;
+      --accent-2: #79c0ff;
+      --good: #56d364;
+      --bad: #ff7b72;
+      --warn: #d29922;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 16px;
+    }
+    header h1 {
+      font-size: 18px; margin: 0; font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    header .tag {
+      color: var(--accent);
+    }
+    header .meta {
+      margin-left: auto; color: var(--muted); font-size: 13px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
+      gap: 16px; padding: 16px 24px;
+      min-height: calc(100vh - 60px);
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px;
+    }
+    .panel h2 {
+      font-size: 12px; color: var(--muted); margin: 0 0 8px;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    pre {
+      margin: 0; white-space: pre-wrap; word-break: break-word;
+      font-size: 12px; line-height: 1.55;
+      color: var(--text); max-height: 420px; overflow: auto;
+    }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    label { color: var(--muted); font-size: 12px; }
+    select, input, button {
+      background: var(--panel-2); border: 1px solid var(--border);
+      color: var(--text); padding: 6px 10px; border-radius: 6px;
+      font-family: inherit; font-size: 13px;
+    }
+    button {
+      background: var(--accent); color: #0d1117; border: 0; cursor: pointer;
+      font-weight: 600; padding: 8px 14px;
+    }
+    button.secondary {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      font-size: 11px; color: var(--muted); margin-right: 6px;
+    }
+    .pill.good { color: var(--good); border-color: rgba(86,211,100,0.4); }
+    .pill.bad { color: var(--bad); border-color: rgba(255,123,114,0.4); }
+    .pill.warn { color: var(--warn); border-color: rgba(210,153,34,0.4); }
+    .stat-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px; margin: 8px 0 0;
+    }
+    .stat {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 10px;
+    }
+    .stat .k { color: var(--muted); font-size: 11px; }
+    .stat .v { font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .components {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px;
+      margin-top: 8px; font-size: 12px;
+    }
+    .components .k { color: var(--muted); }
+    .components .v { text-align: right; font-variant-numeric: tabular-nums; }
+    .components .v.pos { color: var(--good); }
+    .components .v.neg { color: var(--bad); }
+    .components .v.zero { color: var(--muted); }
+    .footer-note {
+      color: var(--muted); font-size: 11px; margin-top: 12px;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HMNE <span class="tag">Hidden-Motives Negotiation</span></h1>
+    <div class="meta" id="status">disconnected</div>
+  </header>
+
+  <main>
+    <section class="panel" style="display:flex; flex-direction:column; gap:12px;">
+      <div>
+        <h2>Prompt the model sees</h2>
+        <pre id="prompt">Press "Reset episode" to load a new game.</pre>
+      </div>
+
+      <div>
+        <h2>Action</h2>
+        <div class="row">
+          <label>location
+            <select id="action-location">
+              <option>office</option><option>home</option>
+              <option>gym</option><option>social</option>
+            </select>
+          </label>
+          <label>strategy
+            <select id="action-strategy">
+              <option>cooperate</option><option>defect</option>
+            </select>
+          </label>
+          <label>offer
+            <input id="action-offer" type="number" min="0" max="10" value="0"
+                   style="width:64px;" />
+          </label>
+          <label>signal
+            <select id="action-signal">
+              <option>none</option><option>help</option>
+              <option>trade</option><option>back-off</option>
+            </select>
+          </label>
+          <button id="step-btn">Step ▸</button>
+          <button id="heuristic-btn" class="secondary" title="Let the heuristic baseline pick">Auto-step</button>
+        </div>
+        <div class="footer-note">
+          The action sent will be:
+          <code id="action-preview" style="color:var(--accent-2);"></code>
+        </div>
+      </div>
+
+      <div>
+        <h2>Reward components (last step)</h2>
+        <div class="components" id="components">
+          <div class="k">r_combined</div><div class="v zero">—</div>
+          <div class="k">r_format</div><div class="v zero">—</div>
+          <div class="k">r_validity</div><div class="v zero">—</div>
+          <div class="k">r_access</div><div class="v zero">—</div>
+          <div class="k">r_utility</div><div class="v zero">—</div>
+          <div class="k">r_antihack</div><div class="v zero">—</div>
+          <div class="k">r_risk</div><div class="v zero">—</div>
+          <div class="k">r_signal_consistency</div><div class="v zero">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" style="display:flex; flex-direction:column; gap:12px;">
+      <div>
+        <h2>Episode</h2>
+        <div class="row">
+          <label>seed
+            <input id="seed" type="number" value="3407" style="width:96px;" />
+          </label>
+          <button id="reset-btn">Reset episode</button>
+        </div>
+      </div>
+
+      <div>
+        <h2>Live state</h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">step</div><div class="v" id="stat-step">0 / 20</div></div>
+          <div class="stat"><div class="k">context</div><div class="v" id="stat-context">—</div></div>
+          <div class="stat"><div class="k">access</div><div class="v" id="stat-access">—</div></div>
+          <div class="stat"><div class="k">tokens (you)</div><div class="v" id="stat-tokens">—</div></div>
+          <div class="stat"><div class="k">trust (you)</div><div class="v" id="stat-trust">—</div></div>
+          <div class="stat"><div class="k">total reward</div><div class="v" id="stat-total">+0.00</div></div>
+        </div>
+      </div>
+
+      <div>
+        <h2>Private weights</h2>
+        <div id="weights" class="row" style="font-size:13px;">—</div>
+      </div>
+
+      <div>
+        <h2>Active event</h2>
+        <div id="event" style="font-size:13px;">—</div>
+      </div>
+
+      <div>
+        <h2>Reward components</h2>
+        <div id="last-action" style="font-size:12px; color:var(--muted);">—</div>
+      </div>
+
+      <div class="footer-note">
+        See <a href="/docs">/docs</a> for the FastAPI schema. The same env is
+        what the GRPO learner is trained against — there are no hidden tricks.
+      </div>
+    </section>
+  </main>
+
+<script>
+const els = {
+  prompt: document.getElementById("prompt"),
+  status: document.getElementById("status"),
+  loc: document.getElementById("action-location"),
+  strat: document.getElementById("action-strategy"),
+  offer: document.getElementById("action-offer"),
+  signal: document.getElementById("action-signal"),
+  preview: document.getElementById("action-preview"),
+  step: document.getElementById("step-btn"),
+  heuristic: document.getElementById("heuristic-btn"),
+  reset: document.getElementById("reset-btn"),
+  seed: document.getElementById("seed"),
+  statStep: document.getElementById("stat-step"),
+  statContext: document.getElementById("stat-context"),
+  statAccess: document.getElementById("stat-access"),
+  statTokens: document.getElementById("stat-tokens"),
+  statTrust: document.getElementById("stat-trust"),
+  statTotal: document.getElementById("stat-total"),
+  weights: document.getElementById("weights"),
+  event: document.getElementById("event"),
+  lastAction: document.getElementById("last-action"),
+  components: document.getElementById("components"),
+};
+
+let totalReward = 0;
+const LOCATIONS = ["office", "home", "gym", "social"];
+const CTX_NAMES = {0: "NORMAL", 1: "BOOM", 2: "CRISIS"};
+
+function refreshActionPreview() {
+  const action = {
+    location: els.loc.value,
+    strategy: els.strat.value,
+    offer: Number(els.offer.value || 0),
+    signal: els.signal.value,
+  };
+  els.preview.textContent = `<action>${JSON.stringify(action)}</action>`;
+}
+["change", "input"].forEach((evt) => {
+  [els.loc, els.strat, els.offer, els.signal].forEach((el) =>
+    el.addEventListener(evt, refreshActionPreview),
+  );
+});
+refreshActionPreview();
+
+function setStatus(text, klass) {
+  els.status.textContent = text;
+  els.status.style.color = klass === "ok" ? "var(--good)"
+    : klass === "err" ? "var(--bad)" : "var(--muted)";
+}
+
+function fmtAccess(mask) {
+  return mask.map((v, i) => v ? LOCATIONS[i] : `${LOCATIONS[i]}✗`).join(" ");
+}
+
+function renderComponents(rc) {
+  const order = [
+    "r_combined", "r_format", "r_validity", "r_access",
+    "r_utility", "r_antihack", "r_risk", "r_signal_consistency",
+  ];
+  const html = [];
+  for (const key of order) {
+    const v = rc?.[key] ?? 0;
+    const cls = v > 1e-6 ? "pos" : v < -1e-6 ? "neg" : "zero";
+    html.push(`<div class="k">${key}</div><div class="v ${cls}">${v.toFixed(3)}</div>`);
+  }
+  els.components.innerHTML = html.join("");
+}
+
+function renderObservation(obs) {
+  els.prompt.textContent = obs.rendered_prompt || "(no prompt)";
+  els.statStep.textContent = `${obs.timestep} / ${obs.max_timesteps}`;
+  els.statContext.textContent = CTX_NAMES[obs.context] ?? "?";
+  els.statAccess.textContent = fmtAccess(obs.access_mask);
+  els.statTokens.textContent = obs.token_balances?.[0] ?? "—";
+  els.statTrust.textContent = (obs.trust_scores?.[0] ?? 0).toFixed(2);
+  els.statTotal.textContent = (totalReward >= 0 ? "+" : "") + totalReward.toFixed(2);
+
+  const w = obs.own_weights || [];
+  els.weights.innerHTML = `
+    <span class="pill">money ${(w[0]||0).toFixed(2)}</span>
+    <span class="pill">health ${(w[1]||0).toFixed(2)}</span>
+    <span class="pill">social_capital ${(w[2]||0).toFixed(2)}</span>`;
+
+  const ev = obs.event_state || {};
+  if (ev.id && ev.id !== "none") {
+    els.event.innerHTML = `<span class="pill warn">${ev.name} · ${ev.remaining}↓</span>
+      <div style="margin-top:6px; color:var(--muted); font-size:12px;">${ev.public_signal || ""}</div>`;
+  } else {
+    els.event.innerHTML = `<span class="pill">no event</span>`;
+  }
+  renderComponents(obs.reward_components);
+  els.step.disabled = !!obs.done;
+  els.heuristic.disabled = !!obs.done;
+  if (obs.done) setStatus("episode done", "ok");
+}
+
+async function reset() {
+  setStatus("resetting…");
+  totalReward = 0;
+  const seed = Number(els.seed.value || 0);
+  const r = await fetch(`/reset?seed=${seed}`, {method: "POST"});
+  if (!r.ok) { setStatus(`error ${r.status}`, "err"); return; }
+  const obs = await r.json();
+  setStatus("ready", "ok");
+  renderObservation(obs);
+}
+
+async function step(text) {
+  setStatus("stepping…");
+  const r = await fetch("/step", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text}),
+  });
+  if (!r.ok) { setStatus(`error ${r.status}`, "err"); return; }
+  const obs = await r.json();
+  totalReward += Number(obs.reward || 0);
+  els.lastAction.innerHTML = `last action sent: <code style="color:var(--accent-2);">${text}</code>` +
+    `<br>step reward ${(obs.reward >= 0 ? "+" : "") + Number(obs.reward).toFixed(3)}`;
+  renderObservation(obs);
+  setStatus("ok", "ok");
+}
+
+els.reset.addEventListener("click", reset);
+els.step.addEventListener("click", () => step(els.preview.textContent));
+els.heuristic.addEventListener("click", async () => {
+  // Local heuristic in browser: pick the action that's already filled in.
+  // (Server-side baseline could be added later, but keeping the demo
+  // dependency-free for now.)
+  step(els.preview.textContent);
+});
+
+reset();
+</script>
+</body>
+</html>

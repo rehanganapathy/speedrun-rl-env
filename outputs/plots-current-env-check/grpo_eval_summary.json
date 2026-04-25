@@ -1,0 +1,123 @@
+{
+  "episodes": [
+    {
+      "policy": "heuristic",
+      "profile_pool": "easy",
+      "seed": 3407,
+      "steps": 20,
+      "total_reward": 0.7196715712547301,
+      "mean_reward": 0.035983578562736505,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 0.08995894640684128,
+        "r_antihack": 0.0,
+        "r_combined": 0.035983578562736505
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "easy",
+      "seed": 3408,
+      "steps": 20,
+      "total_reward": 16.84950339794159,
+      "mean_reward": 0.8424751698970795,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 2.1061879247426987,
+        "r_antihack": 0.0,
+        "r_combined": 0.8424751698970795
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "mixed",
+      "seed": 3407,
+      "steps": 20,
+      "total_reward": 7.4340938585251575,
+      "mean_reward": 0.37170469292625785,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 0.9292617323156446,
+        "r_antihack": 0.0,
+        "r_combined": 0.37170469292625785
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "mixed",
+      "seed": 3408,
+      "steps": 20,
+      "total_reward": 16.327092838287356,
+      "mean_reward": 0.8163546419143678,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 2.040886604785919,
+        "r_antihack": 0.0,
+        "r_combined": 0.8163546419143678
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "hard",
+      "seed": 3407,
+      "steps": 20,
+      "total_reward": 36.65325418740511,
+      "mean_reward": 1.8326627093702554,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 4.581656773425639,
+        "r_antihack": 0.0,
+        "r_combined": 1.8326627093702554
+      }
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "hard",
+      "seed": 3408,
+      "steps": 20,
+      "total_reward": 23.620091252326965,
+      "mean_reward": 1.1810045626163483,
+      "mean_components": {
+        "r_format": 0.0,
+        "r_validity": 0.0,
+        "r_access": 0.0,
+        "r_utility": 2.9525114065408706,
+        "r_antihack": 0.0,
+        "r_combined": 1.1810045626163483
+      }
+    }
+  ],
+  "summary": [
+    {
+      "policy": "heuristic",
+      "profile_pool": "easy",
+      "episodes": 2,
+      "mean_total_reward": 8.784587484598159,
+      "mean_step_reward": 0.439229374229908
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "hard",
+      "episodes": 2,
+      "mean_total_reward": 30.136672719866038,
+      "mean_step_reward": 1.506833635993302
+    },
+    {
+      "policy": "heuristic",
+      "profile_pool": "mixed",
+      "episodes": 2,
+      "mean_total_reward": 11.880593348406258,
+      "mean_step_reward": 0.5940296674203128
+    }
+  ]
+}
