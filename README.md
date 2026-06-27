@@ -258,6 +258,6 @@ Seeds: `--seed 3407` everywhere. Episode length: `T = 20`. GRPO group size: `G =
 
 ## Acknowledgments
 
-Built for the OpenEnv x Hugging Face hackathon, India edition. Stack: [OpenEnv](https://meta-pytorch.org/OpenEnv/), [TRL](https://huggingface.co/docs/trl/), [Unsloth](https://docs.unsloth.ai/), [Qwen3](https://huggingface.co/Qwen/Qwen3-8B), [Qwen2.5](https://huggingface.co/Qwen) (legacy 3B baseline).
+Built for the OpenEnv x Hugging Face hackathon, India edition, could only make it to the top 100 teams. Stack: [OpenEnv](https://meta-pytorch.org/OpenEnv/), [TRL](https://huggingface.co/docs/trl/), [Unsloth](https://docs.unsloth.ai/), [Qwen3](https://huggingface.co/Qwen/Qwen3-8B), [Qwen2.5](https://huggingface.co/Qwen) (legacy 3B baseline).
 
 License: MIT.
