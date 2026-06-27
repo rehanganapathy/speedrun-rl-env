@@ -145,12 +145,34 @@ def _stage_sort_key(path: Path) -> tuple[int, str]:
     return 9999, path.name
 
 
+def _find_trainer_state(stage_dir: Path) -> Path | None:
+    """TRL/HF `Trainer` writes `trainer_state.json` under the stage output dir *or* under ``checkpoint-*/``."""
+    direct = stage_dir / "trainer_state.json"
+    if direct.is_file():
+        return direct
+    candidates = list(stage_dir.glob("checkpoint-*/trainer_state.json"))
+    if not candidates:
+        return None
+
+    def checkpoint_step(p: Path) -> int:
+        name = p.parent.name
+        if not name.startswith("checkpoint-"):
+            return -1
+        tail = name.removeprefix("checkpoint-")
+        try:
+            return int(tail)
+        except ValueError:
+            return -1
+
+    return max(candidates, key=checkpoint_step)
+
+
 def collect_training_metrics(output_dir: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     stage_dirs = sorted(output_dir.glob("stage_*_*"), key=_stage_sort_key)
     for stage_dir in stage_dirs:
-        trainer_state = stage_dir / "trainer_state.json"
-        if not trainer_state.exists():
+        trainer_state = _find_trainer_state(stage_dir)
+        if trainer_state is None:
             continue
         payload = json.loads(trainer_state.read_text(encoding="utf-8"))
         stage_name = stage_dir.name

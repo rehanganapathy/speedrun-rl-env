@@ -8,7 +8,7 @@ SEED ?= 3407
 #   make grpo-job SFT_REPO=me/hmne-qwen3-8b-sft OUTPUT_REPO=me/hmne-qwen3-8b-grpo
 BASE_MODEL    ?= Qwen/Qwen3-8B
 GPU_FLAVOR    ?= a100-large
-EVAL_FLAVOR   ?= l4x1
+EVAL_FLAVOR   ?= a10g-large
 ADAPTER_PATH  ?= Rehangmu1710/hmne-qwen3-8b-grpo
 
 .PHONY: help install test serve sft-data sft-export eval eval-adapter scenarios scenarios-adapter sft-job grpo-job smoke-sft-job smoke-grpo-job eval-job deploy clean

@@ -28,10 +28,10 @@ from typing import Any
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hmne.models import HMAction, HMObservation
+from hmne.models import HMAction
+from hmne.policies import AdapterPolicy, HeuristicPolicy
 from hmne.scenarios import SCENARIOS, Scenario
 from hmne.server.environment import HMEnvironment
-from hmne.server.heuristic_agent import HeuristicAgent
 from hmne.server.payoffs import LOCATIONS
 
 SPARK_CHARS = "▁▂▃▄▅▆▇█"
@@ -54,46 +54,6 @@ def parse_args() -> argparse.Namespace:
         help="Comma-separated subset of scenario names. Empty = all.",
     )
     return parser.parse_args()
-
-
-class HeuristicPolicy:
-    name = "heuristic"
-
-    def __init__(self) -> None:
-        self.agent = HeuristicAgent()
-
-    def choose(self, obs: HMObservation) -> str:
-        return self.agent.choose(obs)
-
-
-class AdapterPolicy:
-    """Lazy import of unsloth so the script also works without ML deps."""
-
-    def __init__(self, adapter_path: str, max_seq_length: int, max_new_tokens: int, load_in_4bit: bool) -> None:
-        import torch
-        from unsloth import FastLanguageModel
-
-        self.name = adapter_path.rstrip("/").split("/")[-1]
-        self.max_new_tokens = max_new_tokens
-        self.torch = torch
-        self.model, self.tokenizer = FastLanguageModel.from_pretrained(
-            model_name=adapter_path,
-            max_seq_length=max_seq_length,
-            load_in_4bit=load_in_4bit,
-        )
-        FastLanguageModel.for_inference(self.model)
-
-    def choose(self, obs: HMObservation) -> str:
-        inputs = self.tokenizer(obs.rendered_prompt, return_tensors="pt").to(self.model.device)
-        with self.torch.no_grad():
-            output_ids = self.model.generate(
-                **inputs,
-                max_new_tokens=self.max_new_tokens,
-                do_sample=False,
-                pad_token_id=self.tokenizer.eos_token_id,
-            )
-        completion_ids = output_ids[0, inputs["input_ids"].shape[-1] :]
-        return self.tokenizer.decode(completion_ids, skip_special_tokens=True).strip()
 
 
 def sparkline(values: list[float], lo: float = -1.0, hi: float = 1.0) -> str:

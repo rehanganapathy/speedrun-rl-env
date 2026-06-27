@@ -33,10 +33,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--flavor",
         type=str,
-        default="l4x1",
+        default="a10g-large",
         help=(
-            "HF Jobs GPU flavor. Eval is inference-only so the training default "
-            f"({DEFAULT_HF_JOB_FLAVOR}) is overkill; l4x1 fits an 8B 4-bit adapter."
+            "HF Jobs GPU flavor. Eval is inference-only; a10g-large (24 GB) fits an "
+            "8B 4-bit adapter and is what we currently get scheduled on consistently. "
+            f"(Training default {DEFAULT_HF_JOB_FLAVOR} is overkill for inference.)"
         ),
     )
     parser.add_argument("--image", type=str, default=DEFAULT_HF_JOB_IMAGE)
@@ -48,7 +49,17 @@ def preflight_token(api: "HfApi", output_repo: str) -> None:
     if not os.environ.get("HF_TOKEN"):
         raise SystemExit("HF_TOKEN is not set in your shell.")
 
-    info = api.whoami()
+    try:
+        info = api.whoami()
+    except Exception as exc:
+        msg = str(exc)
+        if "rate limit" in msg.lower() or "429" in msg:
+            print(
+                f"  ! /api/whoami rate-limited; skipping preflight namespace check.\n"
+                f"  ! (raw error: {exc})"
+            )
+            return
+        raise
     user = info.get("name") if isinstance(info, dict) else None
     role = (info.get("auth", {}) or {}).get("accessToken", {}).get("role") if isinstance(info, dict) else None
     org_names = {o.get("name") for o in (info.get("orgs") or []) if o.get("name")} if isinstance(info, dict) else set()
@@ -121,7 +132,14 @@ def main() -> None:
     secrets = {"HF_TOKEN": os.environ["HF_TOKEN"]}
 
     bash_cmd = (
-        "pip install -q accelerate datasets huggingface_hub matplotlib peft transformers trl unsloth && "
+        # Same torch/bnb pin as the GRPO launcher. `pip install unsloth` would otherwise pull
+        # torch 2.11+cu130 and break bitsandbytes (libnvJitLink.so.13 missing).
+        "pip install -q --upgrade --force-reinstall "
+        "torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128 && "
+        "pip install -q --upgrade-strategy only-if-needed bitsandbytes && "
+        "pip install -q --upgrade-strategy only-if-needed "
+        "accelerate datasets huggingface_hub matplotlib peft transformers trl unsloth && "
+        "python -c \"import torch, bitsandbytes; print('torch', torch.__version__, 'cuda', torch.version.cuda); print('bnb', bitsandbytes.__version__)\" && "
         "mkdir -p /tmp/hmne_src && "
         f"echo {package_b64} | base64 -d > /tmp/hmne_src.tar.gz && "
         "tar -xzf /tmp/hmne_src.tar.gz -C /tmp/hmne_src && "

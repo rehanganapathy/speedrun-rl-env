@@ -4,8 +4,6 @@ import numpy as np
 
 LOCATIONS = ["office", "home", "gym", "social"]
 LOCATION_TO_ID = {name: idx for idx, name in enumerate(LOCATIONS)}
-STRATEGY_TO_ID = {"cooperate": 0, "defect": 1}
-
 SOLO_REWARDS: dict[str, np.ndarray] = {
     "office": np.array([3.0, -1.0, -2.0], dtype=np.float32),
     "home": np.array([0.0, 2.0, -1.0], dtype=np.float32),

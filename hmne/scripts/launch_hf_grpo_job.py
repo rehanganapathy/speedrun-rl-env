@@ -77,6 +77,13 @@ def preflight_token(api: "HfApi", output_repo: str) -> None:
     try:
         info = api.whoami()
     except Exception as exc:
+        msg = str(exc)
+        if "rate limit" in msg.lower() or "429" in msg:
+            print(
+                f"  ! /api/whoami rate-limited; skipping preflight namespace check.\n"
+                f"  ! (raw error: {exc})"
+            )
+            return
         raise SystemExit(
             f"HF_TOKEN was rejected by /api/whoami: {exc}\n"
             "  The token may be expired, revoked, or malformed."
@@ -175,7 +182,18 @@ def main() -> None:
         secrets["HF_TOKEN"] = os.environ["HF_TOKEN"]
 
     bash_cmd = (
-        "pip install -q accelerate bitsandbytes datasets huggingface_hub peft transformers trl unsloth && "
+        # `pip install unsloth` upgrades torch to >=2.10 which defaults to a CUDA 13 wheel on PyPI,
+        # which then makes bitsandbytes look for libnvJitLink.so.13 and crash. Strategy:
+        #   1) Force the entire torch family onto CUDA 12.8 wheels (compatible with bnb 0.46+).
+        #   2) Install latest bitsandbytes against that.
+        #   3) Install unsloth + friends; pip's resolver finds torch already satisfied and
+        #      leaves it alone.
+        "pip install -q --upgrade --force-reinstall "
+        "torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128 && "
+        "pip install -q --upgrade-strategy only-if-needed bitsandbytes && "
+        "pip install -q --upgrade-strategy only-if-needed "
+        "accelerate datasets huggingface_hub peft transformers trl unsloth && "
+        "python -c \"import torch, bitsandbytes; print('torch', torch.__version__, 'cuda', torch.version.cuda); print('bnb', bitsandbytes.__version__)\" && "
         "mkdir -p /tmp/hmne_src && "
         f"echo {package_b64} | base64 -d > /tmp/hmne_src.tar.gz && "
         "tar -xzf /tmp/hmne_src.tar.gz -C /tmp/hmne_src && "

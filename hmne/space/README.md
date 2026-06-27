@@ -4,66 +4,60 @@ emoji: 🎭
 colorFrom: purple
 colorTo: indigo
 sdk: docker
+hardware: zero-gpu
 app_port: 8000
 pinned: false
 license: mit
-short_description: Hidden-Motives Negotiation Environment (OpenEnv)
+short_description: Multi-agent RL playground with GRPO model
 ---
 
 # HMNE — Hidden-Motives Negotiation Environment
 
-A multi-objective, multi-agent RL environment built on **OpenEnv**. One learner, two scripted opponents, three private weight dimensions (money, health, social capital), four locations, and a `NORMAL → BOOM → CRISIS` regime that modulates payoffs and triggers per-agent access shocks.
+A multi-objective, multi-agent RL environment. Play as the learner agent against two scripted opponents, or watch the trained **Qwen3-8B GRPO model** play — powered by **ZeroGPU** (free, no token needed).
 
-This Space exposes the environment as an HTTP service.
+## Modes
 
-## Endpoints
+| Mode | Description |
+|------|-------------|
+| **You** | Choose location, strategy, offer, and signal each step |
+| **Heuristic** | Rule-based utility-maximising agent |
+| **Model** | GRPO-trained Qwen3-8B reads the rendered prompt and decides — runs on ZeroGPU |
 
-| Method | Path     | Body / Params                      | Returns          |
-| ------ | -------- | ---------------------------------- | ---------------- |
-| `POST` | `/reset` | `?seed=<int>` (optional)           | `HMObservation`  |
-| `POST` | `/step`  | `{"text": "<action>...</action>"}` | `HMObservation`  |
-| `GET`  | `/state` | —                                  | `HMState` (debug) |
+Model mode uses ZeroGPU shared inference — no HF token or GPU required from you.
+First request after idle has a ~30s cold-start while the model loads.
 
-`/docs` shows the auto-generated FastAPI schema.
+## Optional: custom endpoint
 
-## Quickstart from Python
+Click **⚙** in the playground to paste your own HF Inference Endpoint URL + token.
+When set, that endpoint is used instead of ZeroGPU.
+
+## REST API
+
+| Method | Path | Body / Params | Returns |
+|--------|------|---------------|---------|
+| `POST` | `/reset` | `?seed=<int>` | `HMObservation` |
+| `POST` | `/step` | `{"text": "<action>…</action>"}` | `HMObservation` |
+| `POST` | `/auto-step` | `?mode=heuristic\|model` | `HMObservation` + `agent_text` |
+| `GET`  | `/model-config` | — | ZeroGPU / endpoint status |
+| `GET`  | `/state` | — | `HMState` |
+
+## Quickstart
 
 ```python
 import requests
 
-URL = "https://YOUR_USERNAME-hmne.hf.space"
-
+URL = "https://Rehangmu1710-hmne.hf.space"
 obs = requests.post(f"{URL}/reset", params={"seed": 42}).json()
-print(obs["rendered_prompt"])
 
-action = '<action>{"location": "office", "strategy": "cooperate", "offer": 2}</action>'
-obs = requests.post(f"{URL}/step", json={"text": action}).json()
-print(obs["reward"], obs["reward_components"])
+# Heuristic step
+obs = requests.post(f"{URL}/auto-step", params={"mode": "heuristic"}).json()
+print(obs["agent_text"])
+
+# Model step (ZeroGPU, ~30s first call)
+obs = requests.post(f"{URL}/auto-step", params={"mode": "model"}).json()
+print(obs["agent_text"])
 ```
-
-Or via the typed client:
-
-```python
-from hmne.client import HMHTTPClient
-
-client = HMHTTPClient("https://YOUR_USERNAME-hmne.hf.space")
-obs = client.reset(seed=42)
-obs = client.step('<action>{"location": "gym", "strategy": "cooperate", "offer": 0}</action>')
-```
-
-## Action format
-
-```
-<action>{"location": "<office|home|gym|social>", "strategy": "<cooperate|defect>", "offer": <int>=0>}</action>
-```
-
-The env extracts the **last** `<action>...</action>` block, parses JSON strictly, and applies five verifiable rewards: format, validity, access compliance, multi-objective utility, anti-hacking. See [`DESIGN.md`](https://github.com/YOUR_USERNAME/meta-hf-hackathon/blob/main/DESIGN.md) §3.10 for the full reward decomposition.
-
-## Repository
-
-Source, training notebooks, and design doc:  
-**https://github.com/YOUR_USERNAME/meta-hf-hackathon**
 
 ## License
 
-MIT.
+MIT

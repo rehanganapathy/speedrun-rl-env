@@ -65,6 +65,13 @@ def preflight_token(api: "HfApi", output_repo: str) -> None:
     try:
         info = api.whoami()
     except Exception as exc:
+        msg = str(exc)
+        if "rate limit" in msg.lower() or "429" in msg:
+            print(
+                f"  ! /api/whoami rate-limited; skipping preflight namespace check.\n"
+                f"  ! (raw error: {exc})"
+            )
+            return
         raise SystemExit(
             f"HF_TOKEN was rejected by /api/whoami: {exc}\n"
             "  The token may be expired, revoked, or malformed. Re-mint at "

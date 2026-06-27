@@ -46,6 +46,7 @@ SERVER_FILES = [
     "curriculum.py",
     "events.py",
     "heuristic_agent.py",
+    "model_agent.py",
     "opponents.py",
     "payoffs.py",
     "prompt_template.py",

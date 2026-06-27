@@ -1,354 +1,1370 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HMNE — Play</title>
+  <title>SpeedRun · Playground</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0d1117;
-      --panel: #161b22;
-      --panel-2: #1c2330;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #f78166;
-      --accent-2: #79c0ff;
-      --good: #56d364;
-      --bad: #ff7b72;
-      --warn: #d29922;
+    [data-theme="dark"] {
+      --bg: #070c1b;
+      --surf1: #0d1526;
+      --surf2: #111d35;
+      --surf3: #162342;
+      --border-hi: rgba(59,130,246,0.22);
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --muted2: #3d5275;
+      --accent: #3b82f6;
+      --accent-hi: #60a5fa;
+      --accent-glow: rgba(59,130,246,0.28);
+      --good: #34d399;
+      --bad: #f87171;
+      --warn: #fbbf24;
+      --opp1: #fb923c;
+      --opp2: #22d3ee;
+      --you: #818cf8;
     }
-    * { box-sizing: border-box; }
+    [data-theme="light"] {
+      --bg: #eef2ff;
+      --surf1: #ffffff;
+      --surf2: #f1f5ff;
+      --surf3: #e4ecff;
+      --border-hi: rgba(59,130,246,0.25);
+      --text: #0f172a;
+      --muted: #64748b;
+      --muted2: #94a3b8;
+      --accent: #2563eb;
+      --accent-hi: #3b82f6;
+      --accent-glow: rgba(37,99,235,0.18);
+      --good: #059669;
+      --bad: #dc2626;
+      --warn: #d97706;
+      --opp1: #ea580c;
+      --opp2: #0891b2;
+      --you: #4f46e5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
     body {
-      margin: 0;
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      min-height: 100vh;
+      transition: background 0.35s, color 0.35s;
     }
+
+    #particle-canvas {
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      width: 100%; height: 100%;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes blink { 50% { opacity: 0.15; } }
+    @keyframes pulseRed {
+      0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.35); }
+      50%      { box-shadow: 0 0 0 7px rgba(239,68,68,0); }
+    }
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 2px; }
+
+    /* ── Header ── */
     header {
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 16px;
+      background: var(--surf1);
+      border-bottom: 1px solid var(--border-hi);
+      padding: 10px 20px;
+      display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(16px) saturate(180%);
     }
-    header h1 {
-      font-size: 18px; margin: 0; font-weight: 600;
-      letter-spacing: 0.02em;
+    .logo { font-size: 18px; font-weight: 800; letter-spacing: -0.05em; white-space: nowrap; }
+    .logo em { font-style: normal; color: var(--accent-hi); }
+    .logo-sub { font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0.02em; margin-left: 6px; }
+
+    .ctx-badge {
+      padding: 4px 14px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      border: 1px solid transparent; transition: all 0.4s ease; white-space: nowrap;
     }
-    header .tag {
-      color: var(--accent);
+    .ctx-badge.normal { background: rgba(52,211,153,0.09); color: var(--good); border-color: rgba(52,211,153,0.28); }
+    .ctx-badge.boom   { background: rgba(251,191,36,0.09);  color: var(--warn); border-color: rgba(251,191,36,0.28); }
+    .ctx-badge.crisis { background: rgba(248,113,113,0.09); color: var(--bad);  border-color: rgba(248,113,113,0.28); animation: pulseRed 1.8s infinite; }
+
+    .progress-wrap { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .progress-outer { flex: 1; height: 4px; background: var(--surf3); border-radius: 2px; overflow: hidden; }
+    .progress-inner { height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s ease; }
+    .step-label { font-size: 12px; color: var(--muted); white-space: nowrap; font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+    .total-score { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; transition: color .3s; white-space: nowrap; font-family: "JetBrains Mono", monospace; }
+    .total-score.pos  { color: var(--good); }
+    .total-score.neg  { color: var(--bad); }
+    .total-score.zero { color: var(--muted); }
+
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; transition: background .2s; }
+    .status-dot.ok   { background: var(--good); }
+    .status-dot.err  { background: var(--bad); }
+    .status-dot.busy { background: var(--warn); animation: blink .7s infinite; }
+
+    .seed-row { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .seed-label { font-size: 11px; color: var(--muted); }
+    input[type="number"] {
+      width: 72px; padding: 5px 8px;
+      background: var(--surf2); border: 1px solid var(--border-hi);
+      color: var(--text); border-radius: 6px; font-family: inherit; font-size: 13px;
     }
-    header .meta {
-      margin-left: auto; color: var(--muted); font-size: 13px;
+    .btn-new {
+      padding: 6px 14px; background: transparent; color: var(--muted);
+      border: 1px solid var(--border-hi); border-radius: 7px; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all .12s; font-family: inherit; white-space: nowrap;
     }
-    main {
+    .btn-new:hover { color: var(--text); border-color: var(--muted2); }
+    .btn-theme {
+      width: 32px; height: 32px; background: var(--surf2); color: var(--text);
+      border: 1px solid var(--border-hi); border-radius: 7px; font-size: 15px;
+      cursor: pointer; font-family: inherit; line-height: 1;
+      display: flex; align-items: center; justify-content: center; transition: all 0.12s;
+    }
+    .btn-theme:hover { background: var(--surf3); }
+
+    /* ── Layout ── */
+    .layout {
       display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
-      gap: 16px; padding: 16px 24px;
-      min-height: calc(100vh - 60px);
+      grid-template-columns: 290px 1fr 288px;
+      gap: 14px; padding: 16px 20px;
+      max-width: 1240px; margin: 0 auto; align-items: start;
     }
-    .panel {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 8px; padding: 16px;
+    .col { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ── Cards ── */
+    .card { background: var(--surf1); border: 1px solid var(--border-hi); border-radius: 14px; padding: 14px 16px; }
+    .card-title { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; margin-bottom: 10px; }
+
+    /* ── Hex Map ── */
+    .hex-map-svg { width: 100%; overflow: visible; display: block; }
+    .hex-g { cursor: pointer; }
+    .hex-g polygon { transition: all 0.18s; }
+    .hex-g:hover polygon.hex-main { filter: brightness(1.2); }
+    .map-hint { font-size: 9px; color: var(--muted2); text-align: center; margin-top: 6px; letter-spacing: 0.04em; }
+
+    /* ── Strategy Cards ── */
+    .ctrl-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; }
+    .strat-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .strat-card {
+      padding: 13px 8px; background: var(--surf2); border: 2px solid var(--border-hi);
+      border-radius: 10px; cursor: pointer; font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.15s;
     }
-    .panel h2 {
-      font-size: 12px; color: var(--muted); margin: 0 0 8px;
-      text-transform: uppercase; letter-spacing: 0.06em;
+    .strat-card:hover { border-color: var(--muted2); }
+    .strat-card.active-coop  { background: rgba(52,211,153,0.1);  border-color: var(--good); box-shadow: 0 0 18px rgba(52,211,153,0.2); }
+    .strat-card.active-defect { background: rgba(248,113,113,0.1); border-color: var(--bad);  box-shadow: 0 0 18px rgba(248,113,113,0.2); }
+    .strat-icon { font-size: 22px; }
+    .strat-label { font-size: 12px; font-weight: 700; color: var(--muted); transition: color 0.15s; }
+    .strat-card.active-coop  .strat-label { color: var(--good); }
+    .strat-card.active-defect .strat-label { color: var(--bad); }
+
+    /* ── Signal Cards ── */
+    .signal-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .signal-card {
+      padding: 9px 4px; background: var(--surf2); border: 2px solid var(--border-hi);
+      border-radius: 8px; cursor: pointer; font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; transition: all 0.15s;
     }
-    pre {
-      margin: 0; white-space: pre-wrap; word-break: break-word;
-      font-size: 12px; line-height: 1.55;
-      color: var(--text); max-height: 420px; overflow: auto;
+    .signal-card:hover { border-color: var(--muted2); }
+    .signal-card.active { background: rgba(59,130,246,0.1); border-color: var(--accent); }
+    .signal-icon { font-size: 14px; }
+    .signal-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); transition: color 0.15s; }
+    .signal-card.active .signal-label { color: var(--accent-hi); }
+
+    /* ── Offer + Step ── */
+    .offer-row { display: flex; align-items: flex-end; gap: 12px; margin-top: 12px; }
+    .offer-group { flex: 1; }
+    .offer-ctrl { display: flex; align-items: center; gap: 8px; }
+    .offer-btn {
+      width: 32px; height: 32px; background: var(--surf2);
+      border: 1px solid var(--border-hi); border-radius: 6px;
+      cursor: pointer; color: var(--text); font-size: 16px; font-family: inherit;
+      display: flex; align-items: center; justify-content: center; transition: all .1s;
     }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-    label { color: var(--muted); font-size: 12px; }
-    select, input, button {
-      background: var(--panel-2); border: 1px solid var(--border);
-      color: var(--text); padding: 6px 10px; border-radius: 6px;
-      font-family: inherit; font-size: 13px;
+    .offer-btn:hover { background: var(--surf3); }
+    .offer-val { font-size: 20px; font-weight: 800; min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; font-family: "JetBrains Mono", monospace; }
+    .offer-max { font-size: 11px; color: var(--muted); }
+
+    .btn-step {
+      padding: 13px 22px;
+      background: linear-gradient(135deg, var(--accent), #1d4ed8);
+      color: #fff; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      transition: all 0.15s; font-family: inherit; white-space: nowrap;
+      box-shadow: 0 4px 22px var(--accent-glow); letter-spacing: 0.02em;
     }
-    button {
-      background: var(--accent); color: #0d1117; border: 0; cursor: pointer;
-      font-weight: 600; padding: 8px 14px;
+    .btn-step:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-step:active:not(:disabled) { transform: scale(.97); }
+    .btn-step:disabled { opacity: .4; cursor: not-allowed; background: var(--surf3); box-shadow: none; color: var(--muted); }
+
+    .action-preview {
+      font-family: "JetBrains Mono", monospace; font-size: 10px;
+      color: var(--muted); padding: 7px 10px; background: var(--surf2);
+      border-radius: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 10px;
     }
-    button.secondary {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    .action-preview span { color: #7dd3fc; }
+
+    /* ── Story Card ── */
+    .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 220px; gap: 10px; text-align: center; }
+    .empty-icon { font-size: 40px; opacity: 0.18; }
+    .empty-text { font-size: 13px; color: var(--muted); max-width: 220px; line-height: 1.5; }
+
+    .story-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .story-step-badge { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .story-rew-badge { padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; border: 1px solid; font-family: "JetBrains Mono", monospace; }
+    .story-rew-badge.pos  { background: rgba(52,211,153,0.12); color: var(--good); border-color: rgba(52,211,153,0.3); }
+    .story-rew-badge.neg  { background: rgba(248,113,113,0.12); color: var(--bad);  border-color: rgba(248,113,113,0.3); }
+    .story-rew-badge.zero { background: var(--surf2); color: var(--muted); border-color: var(--border-hi); }
+
+    .story-bullets { display: flex; flex-direction: column; gap: 6px; }
+    .bullet { padding: 9px 13px; border-radius: 8px; font-size: 12.5px; line-height: 1.6; color: var(--text); animation: fadein .2s ease; }
+    .bullet.good { background: rgba(52,211,153,0.07);  border-left: 3px solid var(--good); }
+    .bullet.bad  { background: rgba(248,113,113,0.07); border-left: 3px solid var(--bad); }
+    .bullet.warn { background: rgba(251,191,36,0.07);  border-left: 3px solid var(--warn); }
+    .bullet.info { background: var(--surf2);           border-left: 3px solid var(--border-hi); color: var(--muted); }
+
+    /* ── Payoff ── */
+    .payoff-dims { display: flex; gap: 10px; margin-bottom: 8px; }
+    .pdim { flex: 1; }
+    .pdim-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+    .pdim-bar { height: 5px; background: var(--surf3); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+    .pdim-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+    .pdim-nums { display: flex; justify-content: space-between; font-size: 10px; }
+    .payoff-eq { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); line-height: 1.5; }
+    .payoff-eq .hi  { color: var(--text); font-weight: 700; }
+    .payoff-eq .acc { color: var(--accent-hi); font-weight: 700; }
+
+    /* ── Agent Table ── */
+    .agent-table { display: flex; flex-direction: column; gap: 5px; }
+    .agent-row {
+      display: grid;
+      grid-template-columns: 110px 85px 95px 50px 80px auto;
+      align-items: center; gap: 6px;
+      background: var(--surf2); border-radius: 8px; padding: 7px 10px; font-size: 12px;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .pill {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      background: var(--panel-2); border: 1px solid var(--border);
-      font-size: 11px; color: var(--muted); margin-right: 6px;
+    .agent-row.you-row { border-left: 3px solid var(--you); }
+    .arow-name { font-weight: 600; }
+    .arow-loc  { color: var(--muted); font-size: 11px; }
+    .arow-strat { padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; text-align: center; }
+    .arow-strat.c { background: rgba(52,211,153,0.12); color: var(--good); }
+    .arow-strat.d { background: rgba(248,113,113,0.12); color: var(--bad); }
+    .arow-strat.u { color: var(--muted); }
+    .arow-offer { color: var(--muted); font-size: 11px; }
+    .arow-sig   { font-size: 11px; color: var(--muted); }
+    .coloc-tag { padding: 1px 7px; border-radius: 4px; background: rgba(52,211,153,0.12); color: var(--good); font-size: 10px; font-weight: 600; border: 1px solid rgba(52,211,153,0.3); white-space: nowrap; }
+    .away-tag  { padding: 1px 7px; border-radius: 4px; background: var(--surf2); color: var(--muted); font-size: 10px; border: 1px solid var(--border-hi); white-space: nowrap; }
+    .agent-chip { padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; border: 1px solid; }
+    .agent-chip.you  { background: rgba(129,140,248,0.2); color: var(--you);  border-color: rgba(129,140,248,0.4); }
+    .agent-chip.opp1 { background: rgba(251,146,60,0.2);  color: var(--opp1); border-color: rgba(251,146,60,0.4); }
+    .agent-chip.opp2 { background: rgba(34,211,238,0.2);  color: var(--opp2); border-color: rgba(34,211,238,0.4); }
+
+    /* ── Right panel ── */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+    .stat-box { background: var(--surf2); border-radius: 8px; padding: 8px 10px; }
+    .stat-box .k { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+    .stat-box .v { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; font-family: "JetBrains Mono", monospace; }
+
+    .wbar { margin-bottom: 8px; }
+    .wbar-top { display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 11px; }
+    .wbar-track { height: 5px; background: var(--surf3); border-radius: 3px; overflow: hidden; }
+    .wbar-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+
+    .event-pill { background: rgba(251,191,36,0.09); border: 1px solid rgba(251,191,36,0.28); border-radius: 10px; padding: 10px 12px; }
+    .event-pill .ename { font-size: 13px; font-weight: 600; color: var(--warn); }
+    .event-pill .edesc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .event-pill .eticks { font-size: 10px; color: var(--muted); margin-top: 4px; font-family: "JetBrains Mono", monospace; }
+    .no-event { font-size: 12px; color: var(--muted); }
+
+    .rbar-row { margin-bottom: 8px; }
+    .rbar-top { display: flex; align-items: center; gap: 8px; }
+    .rbar-key { font-size: 11px; color: var(--text); width: 64px; flex-shrink: 0; font-weight: 500; }
+    .rbar-track { flex: 1; height: 6px; background: var(--surf3); border-radius: 3px; overflow: hidden; }
+    .rbar-fill { height: 100%; border-radius: 3px; transition: width .5s ease; }
+    .rbar-val { font-size: 11px; width: 50px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; font-family: "JetBrains Mono", monospace; }
+    .rbar-val.pos  { color: var(--good); }
+    .rbar-val.neg  { color: var(--bad); }
+    .rbar-val.zero { color: var(--muted); }
+
+    .log-scroll { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .log-entry { background: var(--surf2); border-radius: 7px; padding: 7px 10px; font-size: 11px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; animation: slideIn .2s ease; font-family: "JetBrains Mono", monospace; }
+    .log-step  { color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; min-width: 24px; }
+    .log-loc   { padding: 1px 6px; border-radius: 4px; background: rgba(59,130,246,0.15); color: var(--accent-hi); font-size: 10px; }
+    .log-strat { padding: 1px 6px; border-radius: 4px; font-size: 10px; }
+    .log-strat.c { background: rgba(52,211,153,0.12); color: var(--good); }
+    .log-strat.d { background: rgba(248,113,113,0.12); color: var(--opp1); }
+    .log-rew { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .log-rew.pos { color: var(--good); }
+    .log-rew.neg { color: var(--bad); }
+
+    .prompt-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); cursor: pointer; user-select: none; transition: color 0.15s; }
+    .prompt-toggle:hover { color: var(--text); }
+    .prompt-arrow { display: inline-block; transition: transform 0.2s; }
+    .prompt-arrow.open { transform: rotate(90deg); }
+    .prompt-body { margin-top: 8px; background: var(--surf2); border-radius: 8px; padding: 10px; font-family: "JetBrains Mono", monospace; font-size: 10px; line-height: 1.6; color: var(--text); max-height: 200px; overflow: auto; white-space: pre-wrap; word-break: break-word; animation: fadeUp .2s ease; }
+
+    /* ── Settings panel ── */
+    .settings-panel {
+      position: absolute; top: 0; right: 0; height: 100%;
+      width: 360px; background: var(--surf1); border-left: 1px solid var(--border-hi);
+      padding: 20px; overflow-y: auto;
+      animation: slideIn .2s ease;
     }
-    .pill.good { color: var(--good); border-color: rgba(86,211,100,0.4); }
-    .pill.bad { color: var(--bad); border-color: rgba(255,123,114,0.4); }
-    .pill.warn { color: var(--warn); border-color: rgba(210,153,34,0.4); }
-    .stat-grid {
-      display: grid; grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px; margin: 8px 0 0;
+    .settings-field label.settings-label {
+      display: block; font-size: 10px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .08em; margin-bottom: 5px;
     }
-    .stat {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 6px; padding: 8px 10px;
+    .settings-field input[type="url"],
+    .settings-field input[type="password"] {
+      width: 100%; padding: 8px 10px;
+      background: var(--surf2); border: 1px solid var(--border-hi);
+      color: var(--text); border-radius: 8px; font-family: "JetBrains Mono", monospace; font-size: 12px;
     }
-    .stat .k { color: var(--muted); font-size: 11px; }
-    .stat .v { font-size: 15px; font-weight: 600; margin-top: 2px; }
-    .components {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px;
-      margin-top: 8px; font-size: 12px;
+    .settings-hint { font-size: 10px; color: var(--muted2); margin-top: 4px; line-height: 1.4; }
+
+    /* ── Player mode tabs ── */
+    .player-tabs { display: flex; border: 1px solid var(--border-hi); border-radius: 8px; overflow: hidden; }
+    .ptab {
+      padding: 5px 12px; font-size: 11px; font-weight: 600;
+      cursor: pointer; background: transparent; border: none;
+      color: var(--muted); transition: all .12s; font-family: inherit;
     }
-    .components .k { color: var(--muted); }
-    .components .v { text-align: right; font-variant-numeric: tabular-nums; }
-    .components .v.pos { color: var(--good); }
-    .components .v.neg { color: var(--bad); }
-    .components .v.zero { color: var(--muted); }
-    .footer-note {
-      color: var(--muted); font-size: 11px; margin-top: 12px;
-    }
-    a { color: var(--accent-2); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    .ptab + .ptab { border-left: 1px solid var(--border-hi); }
+    .ptab:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .ptab.active { color: var(--accent-hi); background: rgba(59,130,246,0.12); }
+
+    /* ── Agent mode info ── */
+    .agent-mode-info { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--surf2); border-radius: 10px; border: 1px solid var(--border-hi); font-size: 13px; color: var(--muted); }
+    #agent-mode-icon { font-size: 22px; }
+    .agent-raw-output { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); padding: 8px 10px; background: var(--surf2); border-radius: 7px; line-height: 1.6; max-height: 120px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; border: 1px solid var(--border-hi); animation: fadeUp .2s ease; }
+    .agent-raw-output .action-tag { color: #7dd3fc; }
+    .agent-raw-output .action-body { color: var(--text); }
   </style>
 </head>
 <body>
-  <header>
-    <h1>HMNE <span class="tag">Hidden-Motives Negotiation</span></h1>
-    <div class="meta" id="status">disconnected</div>
-  </header>
 
-  <main>
-    <section class="panel" style="display:flex; flex-direction:column; gap:12px;">
-      <div>
-        <h2>Prompt the model sees</h2>
-        <pre id="prompt">Press "Reset episode" to load a new game.</pre>
+<canvas id="particle-canvas"></canvas>
+
+<header>
+  <div class="logo">Speed<em>Run</em><span class="logo-sub">playground</span></div>
+  <div class="ctx-badge normal" id="ctx-badge">NORMAL</div>
+  <div class="progress-wrap">
+    <div class="progress-outer"><div class="progress-inner" id="progress-bar" style="width:0%"></div></div>
+    <div class="step-label" id="step-label">0/20</div>
+  </div>
+  <div class="total-score zero" id="total-score">+0.00</div>
+  <div class="status-dot" id="status-dot"></div>
+  <div class="seed-row">
+    <span class="seed-label">seed</span>
+    <input type="number" id="seed-input" value="3407" />
+    <button class="btn-new" id="new-game-btn">New Game</button>
+    <button class="btn-theme" id="theme-btn">🌙</button>
+    <button class="btn-theme" id="settings-btn" title="Model settings">⚙</button>
+  </div>
+</header>
+
+<!-- Settings drawer -->
+<div id="settings-drawer" style="display:none;position:fixed;inset:0;z-index:100;">
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,.55);" onclick="closeSettings()"></div>
+  <div class="settings-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="font-size:14px;font-weight:700;">Model Settings</div>
+      <button onclick="closeSettings()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;">×</button>
+    </div>
+
+    <div style="font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.6;">
+      <strong>Model mode works out of the box</strong> via ZeroGPU — no token needed.<br>
+      Optionally paste your own HF Inference Endpoint URL + token below to use a dedicated deployment instead. Stored only in your browser.
+    </div>
+
+    <div class="settings-field">
+      <label class="settings-label">HF Inference Endpoint URL</label>
+      <input type="url" id="endpoint-url-input" placeholder="https://…endpoints.huggingface.cloud" />
+      <div class="settings-hint">Leave blank to use the Space's default endpoint.</div>
+    </div>
+
+    <div class="settings-field" style="margin-top:12px;">
+      <label class="settings-label">HF Token</label>
+      <input type="password" id="hf-token-input" placeholder="hf_…" autocomplete="off" />
+      <div class="settings-hint">Required if the endpoint is private. Sent as a request header to this server only.</div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button onclick="saveSettings()" class="btn-step" style="flex:1;padding:9px;">Save</button>
+      <button onclick="clearSettings()" class="btn-new" style="padding:9px 14px;">Clear</button>
+    </div>
+    <div id="settings-status" style="margin-top:10px;font-size:11px;color:var(--good);min-height:16px;"></div>
+
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-hi);">
+      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">Deploy your own endpoint</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.7;">
+        1. Go to <a href="https://ui.endpoints.huggingface.co/new" target="_blank" style="color:var(--accent-hi);">HF Inference Endpoints</a><br>
+        2. Model: <code style="font-size:10px;">Rehangmu1710/hmne-qwen3-8b-grpo</code><br>
+        3. Framework: <strong>Text Generation Inference</strong><br>
+        4. Paste the endpoint URL above.
       </div>
+    </div>
+  </div>
+</div>
 
-      <div>
-        <h2>Action</h2>
-        <div class="row">
-          <label>location
-            <select id="action-location">
-              <option>office</option><option>home</option>
-              <option>gym</option><option>social</option>
-            </select>
-          </label>
-          <label>strategy
-            <select id="action-strategy">
-              <option>cooperate</option><option>defect</option>
-            </select>
-          </label>
-          <label>offer
-            <input id="action-offer" type="number" min="0" max="10" value="0"
-                   style="width:64px;" />
-          </label>
-          <label>signal
-            <select id="action-signal">
-              <option>none</option><option>help</option>
-              <option>trade</option><option>back-off</option>
-            </select>
-          </label>
-          <button id="step-btn">Step ▸</button>
-          <button id="heuristic-btn" class="secondary" title="Let the heuristic baseline pick">Auto-step</button>
+<div class="layout">
+
+  <!-- Left Column -->
+  <div class="col">
+    <div class="card">
+      <div class="card-title">World Map</div>
+      <svg id="hex-map-svg" class="hex-map-svg" viewBox="0 0 290 256"></svg>
+      <div class="map-hint">KEYS 1–4 = locations · C/D = strategy · ENTER = step</div>
+    </div>
+
+    <div class="card">
+      <!-- Player mode selector -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div class="card-title" style="margin-bottom:0;">Your Action</div>
+        <div class="player-tabs" id="player-tabs">
+          <button class="ptab active" data-mode="human"     onclick="setPlayerMode('human')">You</button>
+          <button class="ptab"        data-mode="heuristic" onclick="setPlayerMode('heuristic')">Heuristic</button>
+          <button class="ptab"        data-mode="model"     onclick="setPlayerMode('model')">Model</button>
         </div>
-        <div class="footer-note">
-          The action sent will be:
-          <code id="action-preview" style="color:var(--accent-2);"></code>
+      </div>
+
+      <!-- Human controls (hidden in agent modes) -->
+      <div id="human-controls">
+        <div class="ctrl-label">Strategy</div>
+        <div class="strat-cards">
+          <button class="strat-card active-coop" data-strat="cooperate" onclick="setStrategy('cooperate')">
+            <span class="strat-icon">🤝</span>
+            <span class="strat-label">Cooperate</span>
+          </button>
+          <button class="strat-card" data-strat="defect" onclick="setStrategy('defect')">
+            <span class="strat-icon">🗡️</span>
+            <span class="strat-label">Defect</span>
+          </button>
+        </div>
+
+        <div class="ctrl-label" style="margin-top:12px;">Public Signal</div>
+        <div class="signal-cards">
+          <button class="signal-card active" data-sig="none"     onclick="setSignal('none')"><span class="signal-icon">·</span><span class="signal-label">Silent</span></button>
+          <button class="signal-card"        data-sig="help"     onclick="setSignal('help')"><span class="signal-icon">🙋</span><span class="signal-label">Help</span></button>
+          <button class="signal-card"        data-sig="trade"    onclick="setSignal('trade')"><span class="signal-icon">🔄</span><span class="signal-label">Trade</span></button>
+          <button class="signal-card"        data-sig="back-off" onclick="setSignal('back-off')"><span class="signal-icon">✋</span><span class="signal-label">Back off</span></button>
+        </div>
+
+        <div class="offer-row">
+          <div class="offer-group">
+            <div class="ctrl-label">Offer Tokens</div>
+            <div class="offer-ctrl">
+              <button class="offer-btn" onclick="changeOffer(-1)">−</button>
+              <div class="offer-val" id="offer-val">0</div>
+              <button class="offer-btn" onclick="changeOffer(+1)">+</button>
+              <span class="offer-max">/ <span id="offer-max">10</span> 🪙</span>
+            </div>
+          </div>
+          <button class="btn-step" id="step-btn" onclick="doStep()">Step ▶</button>
+        </div>
+
+        <div class="action-preview" id="action-preview">
+          <span>&lt;action&gt;</span>{"location":"office","strategy":"cooperate","offer":0,"signal":"none"}<span>&lt;/action&gt;</span>
         </div>
       </div>
 
-      <div>
-        <h2>Reward components (last step)</h2>
-        <div class="components" id="components">
-          <div class="k">r_combined</div><div class="v zero">—</div>
-          <div class="k">r_format</div><div class="v zero">—</div>
-          <div class="k">r_validity</div><div class="v zero">—</div>
-          <div class="k">r_access</div><div class="v zero">—</div>
-          <div class="k">r_utility</div><div class="v zero">—</div>
-          <div class="k">r_antihack</div><div class="v zero">—</div>
-          <div class="k">r_risk</div><div class="v zero">—</div>
-          <div class="k">r_signal_consistency</div><div class="v zero">—</div>
+      <!-- Agent controls (shown in heuristic/model modes) -->
+      <div id="agent-controls" style="display:none;">
+        <div class="agent-mode-info" id="agent-mode-info">
+          <span id="agent-mode-icon">🤖</span>
+          <span id="agent-mode-label">Heuristic agent will choose the action.</span>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn-step" id="auto-step-btn" onclick="doAutoStep()" style="width:100%;">Run Agent ▶</button>
+        </div>
+        <!-- Last agent output -->
+        <div id="agent-output-wrap" style="display:none;margin-top:10px;">
+          <div class="ctrl-label">Agent output</div>
+          <div class="agent-raw-output" id="agent-raw-output"></div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section class="panel" style="display:flex; flex-direction:column; gap:12px;">
-      <div>
-        <h2>Episode</h2>
-        <div class="row">
-          <label>seed
-            <input id="seed" type="number" value="3407" style="width:96px;" />
-          </label>
-          <button id="reset-btn">Reset episode</button>
+    <div class="card">
+      <div class="prompt-toggle" onclick="togglePrompt()">
+        <span class="prompt-arrow" id="prompt-arrow">▶</span>
+        <span>Rendered Prompt</span>
+      </div>
+      <div class="prompt-body" id="prompt-body" style="display:none;">Press "New Game" to start.</div>
+    </div>
+  </div>
+
+  <!-- Center Column -->
+  <div class="col">
+    <div class="card" id="story-card">
+      <div class="empty-state" id="story-empty">
+        <div class="empty-icon">⚡</div>
+        <div class="empty-text">Choose your location and strategy and hit <strong>Step ▶</strong>, or switch to <strong>Heuristic</strong> / <strong>Model</strong> mode to let an agent play.</div>
+      </div>
+      <div id="story-content" style="display:none;">
+        <div class="story-header">
+          <div class="story-step-badge">Step <span id="story-step-num">0</span> — What happened</div>
+          <div class="story-rew-badge zero" id="story-rew-badge">+0.00</div>
         </div>
+        <div class="story-bullets" id="story-bullets"></div>
       </div>
+    </div>
 
-      <div>
-        <h2>Live state</h2>
-        <div class="stat-grid">
-          <div class="stat"><div class="k">step</div><div class="v" id="stat-step">0 / 20</div></div>
-          <div class="stat"><div class="k">context</div><div class="v" id="stat-context">—</div></div>
-          <div class="stat"><div class="k">access</div><div class="v" id="stat-access">—</div></div>
-          <div class="stat"><div class="k">tokens (you)</div><div class="v" id="stat-tokens">—</div></div>
-          <div class="stat"><div class="k">trust (you)</div><div class="v" id="stat-trust">—</div></div>
-          <div class="stat"><div class="k">total reward</div><div class="v" id="stat-total">+0.00</div></div>
-        </div>
-      </div>
+    <div class="card" id="payoff-card" style="display:none;">
+      <div class="card-title">Payoff Vector × Weights</div>
+      <div class="payoff-dims" id="payoff-dims"></div>
+      <div class="payoff-eq" id="payoff-eq"></div>
+    </div>
 
-      <div>
-        <h2>Private weights</h2>
-        <div id="weights" class="row" style="font-size:13px;">—</div>
-      </div>
+    <div class="card" id="agent-card" style="display:none;">
+      <div class="card-title">Agent Actions This Step</div>
+      <div class="agent-table" id="story-agents"></div>
+    </div>
+  </div>
 
-      <div>
-        <h2>Active event</h2>
-        <div id="event" style="font-size:13px;">—</div>
+  <!-- Right Column -->
+  <div class="col">
+    <div class="card">
+      <div class="card-title">Your Profile</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="k">tokens</div><div class="v" id="stat-tokens">10</div></div>
+        <div class="stat-box"><div class="k">trust</div><div class="v" id="stat-trust">0.00</div></div>
+        <div class="stat-box"><div class="k">signal</div><div class="v" id="stat-signal" style="font-size:11px;padding-top:3px;">—</div></div>
       </div>
+      <div class="card-title">Private Weights</div>
+      <div id="weights-bars"></div>
+    </div>
 
-      <div>
-        <h2>Reward components</h2>
-        <div id="last-action" style="font-size:12px; color:var(--muted);">—</div>
-      </div>
+    <div class="card">
+      <div class="card-title">Relationships</div>
+      <svg id="rel-graph" viewBox="0 0 260 170" style="width:100%;display:block;"></svg>
+    </div>
 
-      <div class="footer-note">
-        See <a href="/docs">/docs</a> for the FastAPI schema. The same env is
-        what the GRPO learner is trained against — there are no hidden tricks.
+    <div class="card">
+      <div class="card-title">Active Event</div>
+      <div id="event-display" class="no-event">No event active</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Reward Breakdown — Last Step</div>
+      <div id="reward-bars"><div style="color:var(--muted);font-size:12px;">No steps yet.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Step History</div>
+      <div class="log-scroll" id="step-log">
+        <div data-placeholder style="color:var(--muted);font-size:12px;">No steps yet.</div>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
+</div>
 
 <script>
-const els = {
-  prompt: document.getElementById("prompt"),
-  status: document.getElementById("status"),
-  loc: document.getElementById("action-location"),
-  strat: document.getElementById("action-strategy"),
-  offer: document.getElementById("action-offer"),
-  signal: document.getElementById("action-signal"),
-  preview: document.getElementById("action-preview"),
-  step: document.getElementById("step-btn"),
-  heuristic: document.getElementById("heuristic-btn"),
-  reset: document.getElementById("reset-btn"),
-  seed: document.getElementById("seed"),
-  statStep: document.getElementById("stat-step"),
-  statContext: document.getElementById("stat-context"),
-  statAccess: document.getElementById("stat-access"),
-  statTokens: document.getElementById("stat-tokens"),
-  statTrust: document.getElementById("stat-trust"),
-  statTotal: document.getElementById("stat-total"),
-  weights: document.getElementById("weights"),
-  event: document.getElementById("event"),
-  lastAction: document.getElementById("last-action"),
-  components: document.getElementById("components"),
+const LOCS     = ["office", "home", "gym", "social"];
+const LOC_META = {
+  office: { icon: "🏢", color: "#3b82f6", label: "Office" },
+  home:   { icon: "🏠", color: "#10b981", label: "Home"   },
+  gym:    { icon: "💪", color: "#f59e0b", label: "Gym"    },
+  social: { icon: "☕", color: "#a78bfa", label: "Social" },
+};
+const CTX_NAME  = ["NORMAL", "BOOM", "CRISIS"];
+const CTX_CLASS = ["normal", "boom", "crisis"];
+const WCOLORS   = ["#fbbf24", "#34d399", "#60a5fa"];
+const DIM_NAMES = ["money", "health", "social"];
+const CTX_MODS  = [[1.0,1.0,1.0],[1.5,1.0,1.2],[0.3,1.0,1.5]];
+const REWARD_META = [
+  { key: "r_combined",           label: "total",    desc: "Sum of all components." },
+  { key: "r_utility",            label: "utility",  desc: "dot(weights, payoff_vec) × 0.4" },
+  { key: "r_risk",               label: "risk",     desc: "−0.05 × variance of last 5 utilities." },
+  { key: "r_signal_consistency", label: "signal",   desc: "−0.1 if you broadcast help/trade but defected." },
+  { key: "r_access",             label: "access",   desc: "−0.5 for entering a locked location." },
+  { key: "r_antihack",           label: "security", desc: "Penalty for prompt-injection patterns." },
+  { key: "r_format",             label: "format",   desc: "Was <action>…</action> parseable?" },
+  { key: "r_validity",           label: "validity", desc: "Was location/strategy valid?" },
+];
+
+let selLoc   = "office";
+let selStrat = "cooperate";
+let selSignal = "none";
+let offer    = 0;
+let maxOffer = 10;
+let totalReward = 0;
+let oppNames = ["Opponent 1", "Opponent 2"];
+let isDark   = true;
+
+/* ── Player mode ── */
+let playerMode = "human";
+
+const AGENT_META = {
+  heuristic: { icon: "🧮", label: "Heuristic agent will choose the action based on utility maximization." },
+  model:     { icon: "🤖", label: "Trained GRPO model (Qwen3-8B) will read the prompt and decide." },
 };
 
-let totalReward = 0;
-const LOCATIONS = ["office", "home", "gym", "social"];
-const CTX_NAMES = {0: "NORMAL", 1: "BOOM", 2: "CRISIS"};
-
-function refreshActionPreview() {
-  const action = {
-    location: els.loc.value,
-    strategy: els.strat.value,
-    offer: Number(els.offer.value || 0),
-    signal: els.signal.value,
-  };
-  els.preview.textContent = `<action>${JSON.stringify(action)}</action>`;
-}
-["change", "input"].forEach((evt) => {
-  [els.loc, els.strat, els.offer, els.signal].forEach((el) =>
-    el.addEventListener(evt, refreshActionPreview),
-  );
-});
-refreshActionPreview();
-
-function setStatus(text, klass) {
-  els.status.textContent = text;
-  els.status.style.color = klass === "ok" ? "var(--good)"
-    : klass === "err" ? "var(--bad)" : "var(--muted)";
-}
-
-function fmtAccess(mask) {
-  return mask.map((v, i) => v ? LOCATIONS[i] : `${LOCATIONS[i]}✗`).join(" ");
-}
-
-function renderComponents(rc) {
-  const order = [
-    "r_combined", "r_format", "r_validity", "r_access",
-    "r_utility", "r_antihack", "r_risk", "r_signal_consistency",
-  ];
-  const html = [];
-  for (const key of order) {
-    const v = rc?.[key] ?? 0;
-    const cls = v > 1e-6 ? "pos" : v < -1e-6 ? "neg" : "zero";
-    html.push(`<div class="k">${key}</div><div class="v ${cls}">${v.toFixed(3)}</div>`);
+function setPlayerMode(mode) {
+  playerMode = mode;
+  document.querySelectorAll(".ptab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+  const isHuman = mode === "human";
+  document.getElementById("human-controls").style.display  = isHuman ? "block" : "none";
+  document.getElementById("agent-controls").style.display  = isHuman ? "none"  : "block";
+  if (!isHuman) {
+    const meta = AGENT_META[mode];
+    document.getElementById("agent-mode-icon").textContent  = meta.icon;
+    document.getElementById("agent-mode-label").textContent = meta.label;
+    document.getElementById("agent-output-wrap").style.display = "none";
   }
-  els.components.innerHTML = html.join("");
 }
 
-function renderObservation(obs) {
-  els.prompt.textContent = obs.rendered_prompt || "(no prompt)";
-  els.statStep.textContent = `${obs.timestep} / ${obs.max_timesteps}`;
-  els.statContext.textContent = CTX_NAMES[obs.context] ?? "?";
-  els.statAccess.textContent = fmtAccess(obs.access_mask);
-  els.statTokens.textContent = obs.token_balances?.[0] ?? "—";
-  els.statTrust.textContent = (obs.trust_scores?.[0] ?? 0).toFixed(2);
-  els.statTotal.textContent = (totalReward >= 0 ? "+" : "") + totalReward.toFixed(2);
+async function doAutoStep() {
+  const btn = document.getElementById("auto-step-btn");
+  btn.disabled = true;
+  btn.textContent = playerMode === "model" ? "Generating…" : "…";
+  setStatus("busy");
+  try {
+    const extraHeaders = playerMode === "model" ? getModelHeaders() : {};
+    const r = await fetch(`/auto-step?mode=${playerMode}`, {
+      method: "POST",
+      headers: extraHeaders,
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({ detail: r.statusText }));
+      alert(`Auto-step error: ${err.detail || r.statusText}`);
+      setStatus("err");
+      btn.disabled = false;
+      btn.textContent = "Run Agent ▶";
+      return;
+    }
+    const obs = await r.json();
+    const stepRew = Number(obs.reward || 0);
+    totalReward += stepRew;
 
-  const w = obs.own_weights || [];
-  els.weights.innerHTML = `
-    <span class="pill">money ${(w[0]||0).toFixed(2)}</span>
-    <span class="pill">health ${(w[1]||0).toFixed(2)}</span>
-    <span class="pill">social_capital ${(w[2]||0).toFixed(2)}</span>`;
+    // Show agent's raw output
+    if (obs.agent_text) {
+      const raw = obs.agent_text
+        .replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/&lt;action&gt;/g, '<span class="action-tag">&lt;action&gt;</span>')
+        .replace(/&lt;\/action&gt;/g, '<span class="action-tag">&lt;/action&gt;</span>');
+      document.getElementById("agent-raw-output").innerHTML = raw;
+      document.getElementById("agent-output-wrap").style.display = "block";
+    }
 
-  const ev = obs.event_state || {};
-  if (ev.id && ev.id !== "none") {
-    els.event.innerHTML = `<span class="pill warn">${ev.name} · ${ev.remaining}↓</span>
-      <div style="margin-top:6px; color:var(--muted); font-size:12px;">${ev.public_signal || ""}</div>`;
-  } else {
-    els.event.innerHTML = `<span class="pill">no event</span>`;
+    // Infer action from history for log
+    const histLen = obs.location_history?.length || 0;
+    if (histLen) {
+      const idx = histLen - 1;
+      const loc    = LOCS[obs.location_history[idx][0]];
+      const stratN = obs.strategy_history[idx][0];
+      const strat  = stratN === 0 ? "cooperate" : "defect";
+      const offerN = obs.offer_history?.[idx]?.[0] ?? 0;
+      const sigN   = obs.signal_history?.[idx]?.[0] ?? "none";
+      addLogEntry(obs.timestep, loc, strat, offerN, sigN, stepRew);
+    }
+
+    renderObservation(obs, stepRew);
+
+    const btnEl = document.getElementById("auto-step-btn");
+    const rect  = btnEl.getBoundingClientRect();
+    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, stepRew);
+    setStatus("ok");
+  } catch (e) {
+    setStatus("err");
+    alert(`Network error: ${e}`);
   }
-  renderComponents(obs.reward_components);
-  els.step.disabled = !!obs.done;
-  els.heuristic.disabled = !!obs.done;
-  if (obs.done) setStatus("episode done", "ok");
+  btn.disabled = false;
+  btn.textContent = "Run Agent ▶";
 }
 
-async function reset() {
-  setStatus("resetting…");
-  totalReward = 0;
-  const seed = Number(els.seed.value || 0);
-  const r = await fetch(`/reset?seed=${seed}`, {method: "POST"});
-  if (!r.ok) { setStatus(`error ${r.status}`, "err"); return; }
-  const obs = await r.json();
-  setStatus("ready", "ok");
-  renderObservation(obs);
-}
-
-async function step(text) {
-  setStatus("stepping…");
-  const r = await fetch("/step", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({text}),
+/* ── Controls ── */
+function setStrategy(s) {
+  selStrat = s;
+  document.querySelectorAll(".strat-card").forEach(c => {
+    c.className = "strat-card" + (c.dataset.strat === s ? (s === "cooperate" ? " active-coop" : " active-defect") : "");
   });
-  if (!r.ok) { setStatus(`error ${r.status}`, "err"); return; }
-  const obs = await r.json();
-  totalReward += Number(obs.reward || 0);
-  els.lastAction.innerHTML = `last action sent: <code style="color:var(--accent-2);">${text}</code>` +
-    `<br>step reward ${(obs.reward >= 0 ? "+" : "") + Number(obs.reward).toFixed(3)}`;
-  renderObservation(obs);
-  setStatus("ok", "ok");
+  refreshPreview();
 }
 
-els.reset.addEventListener("click", reset);
-els.step.addEventListener("click", () => step(els.preview.textContent));
-els.heuristic.addEventListener("click", async () => {
-  // Local heuristic in browser: pick the action that's already filled in.
-  // (Server-side baseline could be added later, but keeping the demo
-  // dependency-free for now.)
-  step(els.preview.textContent);
+function setSignal(s) {
+  selSignal = s;
+  document.querySelectorAll(".signal-card").forEach(c => {
+    c.classList.toggle("active", c.dataset.sig === s);
+  });
+  refreshPreview();
+}
+
+function changeOffer(d) {
+  offer = Math.max(0, Math.min(maxOffer, offer + d));
+  document.getElementById("offer-val").textContent = offer;
+  refreshPreview();
+}
+
+function selectLoc(loc) {
+  selLoc = loc;
+  buildHexMap(lastObs);
+  refreshPreview();
+}
+
+function refreshPreview() {
+  const a = { location: selLoc, strategy: selStrat, offer, signal: selSignal };
+  document.getElementById("action-preview").innerHTML =
+    `<span>&lt;action&gt;</span>${JSON.stringify(a)}<span>&lt;/action&gt;</span>`;
+}
+
+function togglePrompt() {
+  const body  = document.getElementById("prompt-body");
+  const arrow = document.getElementById("prompt-arrow");
+  const open  = body.style.display === "none";
+  body.style.display = open ? "block" : "none";
+  arrow.classList.toggle("open", open);
+}
+
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  document.getElementById("theme-btn").textContent = isDark ? "🌙" : "☀";
+}
+document.getElementById("theme-btn").addEventListener("click", toggleTheme);
+
+/* ── Settings drawer ── */
+function openSettings() {
+  document.getElementById("settings-drawer").style.display = "block";
+  document.getElementById("endpoint-url-input").value = sessionStorage.getItem("hmne_endpoint") || "";
+  document.getElementById("hf-token-input").value     = sessionStorage.getItem("hmne_token") || "";
+  document.getElementById("settings-status").textContent = "";
+}
+function closeSettings() {
+  document.getElementById("settings-drawer").style.display = "none";
+}
+function saveSettings() {
+  const ep  = document.getElementById("endpoint-url-input").value.trim();
+  const tok = document.getElementById("hf-token-input").value.trim();
+  if (ep)  sessionStorage.setItem("hmne_endpoint", ep); else sessionStorage.removeItem("hmne_endpoint");
+  if (tok) sessionStorage.setItem("hmne_token",    tok); else sessionStorage.removeItem("hmne_token");
+  document.getElementById("settings-status").textContent = "Saved.";
+}
+function clearSettings() {
+  sessionStorage.removeItem("hmne_endpoint");
+  sessionStorage.removeItem("hmne_token");
+  document.getElementById("endpoint-url-input").value = "";
+  document.getElementById("hf-token-input").value     = "";
+  document.getElementById("settings-status").textContent = "Cleared.";
+}
+function getModelHeaders() {
+  const headers = {};
+  const ep  = sessionStorage.getItem("hmne_endpoint");
+  const tok = sessionStorage.getItem("hmne_token");
+  if (ep)  headers["x-endpoint-url"] = ep;
+  if (tok) headers["x-hf-token"]     = tok;
+  return headers;
+}
+document.getElementById("settings-btn").addEventListener("click", openSettings);
+
+// On load: check model backend availability and annotate the Model tab.
+fetch("/model-config").then(r => r.json()).then(cfg => {
+  const modelTab = document.querySelector(".ptab[data-mode='model']");
+  if (cfg.zero_gpu) {
+    modelTab.title = "ZeroGPU — free shared inference (~30s cold start)";
+  } else if (cfg.endpoint_set) {
+    modelTab.title = "Using configured inference endpoint";
+  } else if (!sessionStorage.getItem("hmne_endpoint")) {
+    modelTab.title = "No GPU available locally — click ⚙ to set up an endpoint";
+    document.getElementById("settings-btn").title = "Click to configure a model endpoint";
+  }
+}).catch(() => {});
+
+/* ── Particles ── */
+const pCanvas = document.getElementById("particle-canvas");
+const pCtx    = pCanvas.getContext("2d");
+let particles = [];
+function resizeCanvas() { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+function spawnParticles(x, y, value) {
+  const pos   = value >= 0;
+  const count = Math.min(14, 4 + Math.round(Math.abs(value) * 6));
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: x + (Math.random() - .5) * 80, y: y + (Math.random() - .5) * 20,
+      vx: (Math.random() - .5) * 1.8,   vy: -2.5 - Math.random() * 3.5,
+      life: 0.75 + Math.random() * 0.5,  sz: i < 2 ? 15 : 9 + Math.random() * 8,
+      color: pos ? "#34d399" : "#f87171",
+      text: i === 0 ? (pos ? `+${value.toFixed(2)}` : `${value.toFixed(2)}`) : (pos ? "✦" : "·"),
+    });
+  }
+}
+
+(function particleLoop() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) {
+    p.y += p.vy; p.x += p.vx; p.life -= 0.018; p.vy *= 0.96; p.vx *= 0.98;
+    pCtx.globalAlpha = Math.max(0, p.life);
+    pCtx.font = `bold ${p.sz}px "Plus Jakarta Sans",sans-serif`;
+    pCtx.fillStyle = p.color;
+    pCtx.fillText(p.text, p.x, p.y);
+  }
+  pCtx.globalAlpha = 1;
+  requestAnimationFrame(particleLoop);
+})();
+
+/* ── Formatters ── */
+function fmtR(v)  { return (v >= 0 ? "+" : "") + v.toFixed(2); }
+function fmtR3(v) { return (v >= 0 ? "+" : "") + v.toFixed(3); }
+function sCls(v)  { return Math.abs(v) < 0.005 ? "zero" : v > 0 ? "pos" : "neg"; }
+function abbrev(n){ return n.length > 12 ? n.slice(0, 11) + "…" : n; }
+
+/* ── Hex Map ── */
+let lastObs = null;
+const HEX_R = 52;
+const HEX_SIN60 = Math.sqrt(3) / 2;
+const HEX_HW = 2 * HEX_R * HEX_SIN60;
+const HEX_HH = 2 * HEX_R;
+const HEX_COLSP = HEX_HW + 8;
+const HEX_ROWSP = HEX_HH * 0.75 + 6;
+const HEX_POSITIONS = [
+  { loc: "office", row: 0, col: 0 },
+  { loc: "home",   row: 0, col: 1 },
+  { loc: "gym",    row: 1, col: 0 },
+  { loc: "social", row: 1, col: 1 },
+];
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function hexCtr(row, col) {
+  return {
+    x: col * HEX_COLSP + (row % 2 === 1 ? HEX_COLSP / 2 : 0) + HEX_R * HEX_SIN60 + 8,
+    y: row * HEX_ROWSP + HEX_R + 8,
+  };
+}
+
+function hexPts(cx, cy) {
+  const p = [];
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 180 * (60 * i - 30);
+    p.push(`${cx + HEX_R * Math.cos(a)},${cy + HEX_R * Math.sin(a)}`);
+  }
+  return p.join(" ");
+}
+
+function buildHexMap(obs) {
+  const svg = document.getElementById("hex-map-svg");
+  svg.innerHTML = "";
+  if (!obs) return;
+
+  const histLen = obs.location_history?.length || 0;
+  const lastLocs = histLen ? obs.location_history[histLen - 1] : null;
+
+  const vbW = 2 * HEX_COLSP + HEX_R * HEX_SIN60 + HEX_COLSP / 2 + 16;
+  const vbH = 2 * HEX_ROWSP + HEX_R + 16;
+  svg.setAttribute("viewBox", `0 0 ${vbW} ${vbH}`);
+
+  HEX_POSITIONS.forEach(({ loc, row, col }) => {
+    const { x, y } = hexCtr(row, col);
+    const meta      = LOC_META[loc];
+    const li        = LOCS.indexOf(loc);
+    const accessible = obs.access_mask?.[li] ?? true;
+    const sel       = selLoc === loc;
+
+    const g = document.createElementNS(SVG_NS, "g");
+    g.setAttribute("class", accessible ? "hex-g" : "");
+    g.style.cursor    = accessible ? "pointer" : "not-allowed";
+    g.style.opacity   = accessible ? "1" : "0.4";
+    if (accessible) g.addEventListener("click", () => selectLoc(loc));
+
+    // glow behind selected
+    if (sel) {
+      const glow = document.createElementNS(SVG_NS, "polygon");
+      glow.setAttribute("points", hexPts(x, y));
+      glow.setAttribute("fill", "none");
+      glow.setAttribute("stroke", meta.color);
+      glow.setAttribute("stroke-width", "10");
+      glow.setAttribute("opacity", "0.18");
+      glow.style.filter = "blur(5px)";
+      g.appendChild(glow);
+    }
+
+    // main hex
+    const hex = document.createElementNS(SVG_NS, "polygon");
+    hex.setAttribute("class", "hex-main");
+    hex.setAttribute("points", hexPts(x, y));
+    hex.setAttribute("fill", sel ? `rgba(${hexColorToRgb(meta.color)},0.18)` : "var(--surf2)");
+    hex.setAttribute("stroke", sel ? meta.color : "var(--border-hi)");
+    hex.setAttribute("stroke-width", sel ? "2.5" : "1.5");
+    g.appendChild(hex);
+
+    // icon
+    const icon = document.createElementNS(SVG_NS, "text");
+    icon.setAttribute("x", x); icon.setAttribute("y", y - 9);
+    icon.setAttribute("text-anchor", "middle"); icon.setAttribute("font-size", "20");
+    icon.style.userSelect = "none";
+    icon.textContent = meta.icon;
+    g.appendChild(icon);
+
+    // label
+    const label = document.createElementNS(SVG_NS, "text");
+    label.setAttribute("x", x); label.setAttribute("y", y + 11);
+    label.setAttribute("text-anchor", "middle"); label.setAttribute("font-size", "10");
+    label.setAttribute("fill", sel ? meta.color : "var(--muted)");
+    label.setAttribute("font-family", "'Plus Jakarta Sans',sans-serif");
+    label.setAttribute("font-weight", sel ? "700" : "500");
+    label.textContent = meta.label;
+    g.appendChild(label);
+
+    // lock icon
+    if (!accessible) {
+      const lock = document.createElementNS(SVG_NS, "text");
+      lock.setAttribute("x", x); lock.setAttribute("y", y + 25);
+      lock.setAttribute("text-anchor", "middle"); lock.setAttribute("font-size", "11");
+      lock.textContent = "🔒";
+      g.appendChild(lock);
+    }
+
+    // agent dots
+    if (lastLocs) {
+      const agentCols = ["var(--you)", "var(--opp1)", "var(--opp2)"];
+      const agents = lastLocs.map((al, i) => al === li ? i : -1).filter(i => i >= 0);
+      agents.forEach((ai, si) => {
+        const dot = document.createElementNS(SVG_NS, "circle");
+        dot.setAttribute("cx", x - (agents.length - 1) * 9 + si * 18);
+        dot.setAttribute("cy", y + 26);
+        dot.setAttribute("r", "5");
+        dot.setAttribute("fill", agentCols[ai]);
+        dot.style.filter = `drop-shadow(0 0 4px ${agentCols[ai]})`;
+        g.appendChild(dot);
+      });
+    }
+
+    svg.appendChild(g);
+  });
+}
+
+function hexColorToRgb(hex) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `${r},${g},${b}`;
+}
+
+/* ── Relationship Graph ── */
+function renderRelGraph(obs) {
+  const svg   = document.getElementById("rel-graph");
+  const names = obs.opponent_profiles || ["Aria Chen", "Marcus Webb"];
+  const trust = obs.trust_scores || [0, 0, 0];
+  svg.innerHTML = "";
+
+  const nodes = [
+    { label: "You",     short: "YOU", x: 38,  y: 145, color: "var(--you)"  },
+    { label: names[0],  short: names[0].split(" ")[0].slice(0, 3).toUpperCase(), x: 130, y: 22,  color: "var(--opp1)" },
+    { label: names[1],  short: names[1].split(" ")[0].slice(0, 3).toUpperCase(), x: 222, y: 145, color: "var(--opp2)" },
+  ];
+  const edges = [
+    { from: 0, to: 1, t: trust[1] ?? 0, showLabel: true  },
+    { from: 0, to: 2, t: trust[2] ?? 0, showLabel: true  },
+    { from: 1, to: 2, t: 0.05,          showLabel: false },
+  ];
+
+  const tcolor = t => t > 0.08 ? "var(--good)" : t < -0.08 ? "var(--bad)" : "var(--muted2)";
+  const twidth = t => 1.5 + Math.abs(t) * 4;
+
+  edges.forEach(e => {
+    const f = nodes[e.from], to = nodes[e.to];
+    const mid = { x: (f.x + to.x) / 2, y: (f.y + to.y) / 2 };
+
+    const line = document.createElementNS(SVG_NS, "line");
+    line.setAttribute("x1", f.x); line.setAttribute("y1", f.y);
+    line.setAttribute("x2", to.x); line.setAttribute("y2", to.y);
+    line.setAttribute("stroke", tcolor(e.t));
+    line.setAttribute("stroke-width", twidth(e.t));
+    line.setAttribute("opacity", "0.3");
+    if (e.t < -0.08) line.setAttribute("stroke-dasharray", "5,4");
+    svg.appendChild(line);
+
+    if (e.showLabel) {
+      const txt = document.createElementNS(SVG_NS, "text");
+      txt.setAttribute("x", mid.x); txt.setAttribute("y", mid.y - 5);
+      txt.setAttribute("text-anchor", "middle"); txt.setAttribute("font-size", "9");
+      txt.setAttribute("fill", tcolor(e.t));
+      txt.setAttribute("font-family", "'JetBrains Mono',monospace");
+      txt.setAttribute("font-weight", "700");
+      txt.textContent = (e.t >= 0 ? "+" : "") + e.t.toFixed(2);
+      svg.appendChild(txt);
+    }
+  });
+
+  nodes.forEach(n => {
+    const glow = document.createElementNS(SVG_NS, "circle");
+    glow.setAttribute("cx", n.x); glow.setAttribute("cy", n.y); glow.setAttribute("r", "18");
+    glow.setAttribute("fill", n.color); glow.setAttribute("opacity", "0.12");
+    svg.appendChild(glow);
+
+    const dot = document.createElementNS(SVG_NS, "circle");
+    dot.setAttribute("cx", n.x); dot.setAttribute("cy", n.y); dot.setAttribute("r", "13");
+    dot.setAttribute("fill", n.color); dot.setAttribute("opacity", "0.9");
+    dot.style.filter = `drop-shadow(0 0 7px ${n.color})`;
+    svg.appendChild(dot);
+
+    const abbr = document.createElementNS(SVG_NS, "text");
+    abbr.setAttribute("x", n.x); abbr.setAttribute("y", n.y);
+    abbr.setAttribute("text-anchor", "middle"); abbr.setAttribute("dominant-baseline", "middle");
+    abbr.setAttribute("font-size", "7.5"); abbr.setAttribute("fill", "white"); abbr.setAttribute("font-weight", "700");
+    abbr.setAttribute("font-family", "'Plus Jakarta Sans',sans-serif");
+    abbr.textContent = n.short;
+    svg.appendChild(abbr);
+
+    const name = document.createElementNS(SVG_NS, "text");
+    name.setAttribute("x", n.x); name.setAttribute("y", n.y + 24);
+    name.setAttribute("text-anchor", "middle"); name.setAttribute("font-size", "9");
+    name.setAttribute("fill", "var(--muted)");
+    name.setAttribute("font-family", "'Plus Jakarta Sans',sans-serif");
+    name.textContent = n.label.split(" ")[0];
+    svg.appendChild(name);
+  });
+}
+
+/* ── Weights bars ── */
+function renderWeights(w) {
+  document.getElementById("weights-bars").innerHTML = DIM_NAMES.map((n, i) => `
+    <div class="wbar">
+      <div class="wbar-top">
+        <span style="color:${WCOLORS[i]};font-weight:600;">${n}</span>
+        <span style="color:var(--muted);font-family:'JetBrains Mono',monospace;">${((w[i]||0)*100).toFixed(0)}%</span>
+      </div>
+      <div class="wbar-track">
+        <div class="wbar-fill" style="width:${((w[i]||0)*100).toFixed(1)}%;background:${WCOLORS[i]};"></div>
+      </div>
+    </div>`).join("");
+}
+
+/* ── Event ── */
+function renderEvent(ev) {
+  const el = document.getElementById("event-display");
+  if (ev?.id && ev.id !== "none") {
+    el.className = "event-pill";
+    el.innerHTML = `<div class="ename">⚡ ${ev.name}</div>
+      ${ev.public_signal ? `<div class="edesc">${ev.public_signal}</div>` : ""}
+      <div class="eticks">${ev.remaining} steps remaining</div>`;
+  } else {
+    el.className = "no-event";
+    el.textContent = "No event active";
+  }
+}
+
+/* ── Reward bars ── */
+function renderRewardBars(rc) {
+  if (!rc || !Object.keys(rc).length) return;
+  const MAX = 2.5;
+  document.getElementById("reward-bars").innerHTML = REWARD_META.map(({ key, label }) => {
+    const v = rc?.[key] ?? 0;
+    const cls = sCls(v);
+    const color = v > 1e-6 ? "var(--good)" : v < -1e-6 ? "var(--bad)" : "var(--border-hi)";
+    const pct = (Math.min(Math.abs(v), MAX) / MAX * 100).toFixed(1);
+    return `<div class="rbar-row">
+      <div class="rbar-top">
+        <div class="rbar-key">${label}</div>
+        <div class="rbar-track"><div class="rbar-fill" style="width:${pct}%;background:${color};"></div></div>
+        <div class="rbar-val ${cls}">${fmtR3(v)}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ── Story / Narrative ── */
+function buildStory(obs, stepReward) {
+  const histLen = obs.location_history?.length || 0;
+  if (!histLen) return;
+
+  const idx     = histLen - 1;
+  const locs    = obs.location_history[idx];
+  const strats  = obs.strategy_history?.[idx]  || [0, -1, -1];
+  const offers  = obs.offer_history?.[idx]      || [0, -1, -1];
+  const signals = obs.signal_history?.[idx]     || ["none", "none", "none"];
+  const rvec    = obs.reward_vec_history?.[idx] || [0, 0, 0];
+  const ctx     = obs.context_history?.[idx]    ?? obs.context ?? 0;
+  const rc      = obs.reward_components || {};
+  const names   = obs.opponent_profiles || oppNames;
+
+  const co1 = locs[1] === locs[0];
+  const co2 = locs[2] === locs[0];
+  const myLocName = ["the office", "home", "the gym", "the café"][locs[0]] || LOCS[locs[0]];
+  const prevTrust = obs.trust_history?.[idx - 1] || null;
+  const currTrust = obs.trust_history?.[idx]     || obs.trust_scores || [0, 0, 0];
+
+  // prose bullets
+  const parts = [];
+
+  if (!co1 && !co2) {
+    parts.push({ t: "info", s: `You made your way to ${myLocName} and found it empty — a solitary step with no direct encounters.` });
+  } else {
+    const met = [co1 && names[0], co2 && names[1]].filter(Boolean).join(" and ");
+    parts.push({ t: "info", s: `You headed to ${myLocName}, where ${met} ${met.includes("and") ? "were" : "was"} already there.` });
+  }
+
+  if (co1) {
+    const [s0, s1] = [strats[0], strats[1]];
+    if      (s0===0&&s1===0) parts.push({ t: "good", s: `${names[0]} extended good faith and you matched it — mutual cooperation earned a coalition bonus.` });
+    else if (s0===0&&s1===1) parts.push({ t: "bad",  s: `${names[0]} smiled and defected while you cooperated — they extracted value at your expense.` });
+    else if (s0===1&&s1===0) parts.push({ t: "warn", s: `${names[0]} played honestly, but you defected — a cold move that boosted your short-term gain at the cost of trust.` });
+    else                     parts.push({ t: "bad",  s: `Both you and ${names[0]} defected — a tense standoff that left thin returns for both.` });
+  }
+  if (co2) {
+    const [s0, s2] = [strats[0], strats[2]];
+    if      (s0===0&&s2===0) parts.push({ t: "good", s: `${names[1]} cooperated too, stacking another layer of mutual gain.` });
+    else if (s0===0&&s2===1) parts.push({ t: "bad",  s: `${names[1]} pulled the same trick — defecting against your open cooperation.` });
+    else if (s0===1&&s2===0) parts.push({ t: "warn", s: `${names[1]} was sincere, but you defected. Your reputation with them slipped.` });
+    else                     parts.push({ t: "bad",  s: `${names[1]} matched your defection — another thin wash.` });
+  }
+
+  if (ctx===1) parts.push({ t: "good", s: "The BOOM economy is running hot — monetary payoffs ×1.5. A good time for financial plays." });
+  if (ctx===2) parts.push({ t: "warn", s: "The CRISIS is biting — money yields just ×0.3 but social capital is ×1.5. Lean into cooperation and trust." });
+  if (rc.r_signal_consistency < -0.05) parts.push({ t: "bad",  s: `Your public signal promised cooperation, but you defected — a −0.10 credibility penalty was applied.` });
+  if (rc.r_risk < -0.02)              parts.push({ t: "warn", s: `Your strategy has been erratic over the last few steps — the variance penalty docked ${fmtR3(rc.r_risk)}.` });
+  if (rc.r_access < -0.1)             parts.push({ t: "bad",  s: "You tried to enter a locked location — your action was rerouted and hit with a −0.5 penalty." });
+
+  if (prevTrust) {
+    for (let i = 0; i < 3; i++) {
+      const delta = currTrust[i] - prevTrust[i];
+      if (Math.abs(delta) > 0.05) {
+        const who = i === 0 ? "Your own" : `${names[i-1]}'s`;
+        const dir = delta > 0 ? "↑" : "↓";
+        parts.push({ t: delta > 0 ? "good" : "bad", s: `${who} trust ${dir} ${fmtR(delta)}.` });
+      }
+    }
+  }
+  if (!co1 && signals[1] !== "none") parts.push({ t: "info", s: `${names[0]} signaled "${signals[1]}" from afar — a hint about their intentions next round.` });
+  if (!co2 && signals[2] !== "none") parts.push({ t: "info", s: `${names[1]} broadcast "${signals[2]}" while elsewhere.` });
+
+  if (stepReward > 0.4)       parts.push({ t: "good", s: `All told: a solid ${fmtR(stepReward)} added to your running score.` });
+  else if (stepReward < -0.1) parts.push({ t: "bad",  s: `A rough step overall: ${fmtR(stepReward)}.` });
+  else                         parts.push({ t: "info", s: `Net result: ${fmtR(stepReward)} — steady if unremarkable progress.` });
+
+  document.getElementById("story-bullets").innerHTML = parts.map(p =>
+    `<div class="bullet ${p.t}">${p.s}</div>`
+  ).join("");
+
+  // step + reward badge
+  document.getElementById("story-step-num").textContent = obs.timestep;
+  const badge = document.getElementById("story-rew-badge");
+  badge.textContent = fmtR(stepReward);
+  badge.className = "story-rew-badge " + sCls(stepReward);
+
+  // show content, hide empty state
+  document.getElementById("story-empty").style.display   = "none";
+  document.getElementById("story-content").style.display = "block";
+
+  // payoff
+  const w    = obs.own_weights || [1/3, 1/3, 1/3];
+  const mods = CTX_MODS[ctx] || [1, 1, 1];
+  const util = rvec.reduce((s, v, i) => s + v * w[i], 0);
+
+  document.getElementById("payoff-dims").innerHTML = DIM_NAMES.map((nm, i) => {
+    const v    = rvec[i] || 0;
+    const pct  = (Math.min(Math.abs(v), 4) / 4 * 100).toFixed(1);
+    const color = v >= 0 ? WCOLORS[i] : "var(--bad)";
+    const mod  = mods[i] !== 1 ? ` ×${mods[i]}` : "";
+    return `<div class="pdim">
+      <div class="pdim-label">${nm}${mod}</div>
+      <div class="pdim-bar"><div class="pdim-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="pdim-nums">
+        <span style="color:${color};font-weight:700;">${fmtR(v)}</span>
+        <span style="color:var(--muted);">×${w[i].toFixed(2)}</span>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("payoff-eq").innerHTML =
+    `utility = ${DIM_NAMES.map((_, i) => `${fmtR(rvec[i]||0)}×${w[i].toFixed(2)}`).join(" + ")} = ` +
+    `<span class="hi">${fmtR(util)}</span> → r_utility = <span class="acc">${fmtR(util * 0.4)}</span>`;
+
+  document.getElementById("payoff-card").style.display = "block";
+
+  // agent table
+  const agents = [
+    { name: "You",      cls: "you",  loc: locs[0], strat: strats[0], offer: offers[0], signal: signals[0], coloc: true },
+    { name: names[0],   cls: "opp1", loc: locs[1], strat: strats[1], offer: offers[1], signal: signals[1], coloc: co1  },
+    { name: names[1],   cls: "opp2", loc: locs[2], strat: strats[2], offer: offers[2], signal: signals[2], coloc: co2  },
+  ];
+  document.getElementById("story-agents").innerHTML = agents.map(a => {
+    const stratHtml = a.strat === 0 ? `<span class="arow-strat c">cooperate</span>`
+      : a.strat === 1 ? `<span class="arow-strat d">defect</span>`
+      : `<span class="arow-strat u">unknown</span>`;
+    const offerHtml = a.offer > 0 ? `🪙 ${a.offer}` : `<span style="color:var(--muted);">—</span>`;
+    const sigHtml   = a.signal && a.signal !== "none"
+      ? `<span style="color:var(--accent-hi);">📡 ${a.signal}</span>`
+      : `<span style="color:var(--muted);">—</span>`;
+    const colocHtml = a.cls !== "you"
+      ? (a.coloc ? `<span class="coloc-tag">co-located</span>` : `<span class="away-tag">away</span>`)
+      : "";
+    return `<div class="agent-row${a.cls === "you" ? " you-row" : ""}">
+      <div class="arow-name"><span class="agent-chip ${a.cls}">${abbrev(a.name)}</span></div>
+      <div class="arow-loc">${LOC_META[LOCS[a.loc]]?.icon || ""} ${LOCS[a.loc] || "?"}</div>
+      ${stratHtml}
+      <div class="arow-offer">${offerHtml}</div>
+      <div class="arow-sig">${sigHtml}</div>
+      <div>${colocHtml}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("agent-card").style.display = "block";
+}
+
+/* ── Step log ── */
+function addLogEntry(step, loc, strat, offerAmt, signal, rew) {
+  const log = document.getElementById("step-log");
+  if (log.querySelector("[data-placeholder]")) log.innerHTML = "";
+  const e = document.createElement("div");
+  e.className = "log-entry";
+  const offerBit = offerAmt > 0 ? `<span style="color:var(--muted);">🪙${offerAmt}</span>` : "";
+  const sigBit   = signal && signal !== "none" ? `<span style="color:var(--muted);">📡${signal}</span>` : "";
+  e.innerHTML = `
+    <span class="log-step">#${step}</span>
+    <span class="log-loc">${LOC_META[loc]?.icon || ""} ${loc}</span>
+    <span class="log-strat ${strat === "cooperate" ? "c" : "d"}">${strat}</span>
+    ${offerBit}${sigBit}
+    <span class="log-rew ${rew >= 0 ? "pos" : "neg"}">${fmtR(rew)}</span>`;
+  log.prepend(e);
+}
+
+/* ── Status dot ── */
+function setStatus(s) { document.getElementById("status-dot").className = "status-dot " + (s || ""); }
+
+/* ── Main render ── */
+function renderObservation(obs, stepReward) {
+  lastObs = obs;
+  const ctx = obs.context ?? 0;
+  const badge = document.getElementById("ctx-badge");
+  badge.textContent = CTX_NAME[ctx];
+  badge.className   = "ctx-badge " + CTX_CLASS[ctx];
+
+  const t = obs.timestep ?? 0, T = obs.max_timesteps ?? 20;
+  document.getElementById("progress-bar").style.width  = (t / T * 100).toFixed(1) + "%";
+  document.getElementById("step-label").textContent    = `${t}/${T}`;
+
+  totalReward += stepReward !== undefined ? 0 : 0; // accumulation done at call site
+  const trEl = document.getElementById("total-score");
+  trEl.textContent = fmtR(totalReward);
+  trEl.className   = "total-score " + sCls(totalReward);
+
+  maxOffer = obs.token_balances?.[0] ?? 10;
+  document.getElementById("offer-max").textContent    = maxOffer;
+  document.getElementById("stat-tokens").textContent  = obs.token_balances?.[0] ?? "—";
+  document.getElementById("stat-trust").textContent   = (obs.trust_scores?.[0] ?? 0).toFixed(2);
+  document.getElementById("stat-signal").textContent  = obs.private_signal || "—";
+
+  renderWeights(obs.own_weights || []);
+  renderRelGraph(obs);
+  renderEvent(obs.event_state);
+  renderRewardBars(obs.reward_components);
+  buildHexMap(obs);
+
+  document.getElementById("prompt-body").textContent  = obs.rendered_prompt || "(empty)";
+  document.getElementById("step-btn").disabled        = !!obs.done;
+  if (obs.done) {
+    document.getElementById("step-btn").textContent   = "Game Over";
+    document.getElementById("step-btn").style.background = "var(--surf3)";
+    document.getElementById("step-btn").style.boxShadow  = "none";
+  } else {
+    document.getElementById("step-btn").textContent   = "Step ▶";
+    document.getElementById("step-btn").style.background = "";
+    document.getElementById("step-btn").style.boxShadow  = "";
+  }
+
+  if (stepReward !== undefined) buildStory(obs, stepReward);
+}
+
+/* ── API ── */
+async function doReset() {
+  setStatus("busy");
+  totalReward = 0;
+  offer = 0;
+  document.getElementById("offer-val").textContent = "0";
+  document.getElementById("step-log").innerHTML = `<div data-placeholder style="color:var(--muted);font-size:12px;">No steps yet.</div>`;
+  document.getElementById("total-score").textContent = "+0.00";
+  document.getElementById("total-score").className   = "total-score zero";
+  document.getElementById("progress-bar").style.width = "0%";
+  document.getElementById("story-empty").style.display      = "flex";
+  document.getElementById("story-content").style.display    = "none";
+  document.getElementById("payoff-card").style.display      = "none";
+  document.getElementById("agent-card").style.display       = "none";
+  document.getElementById("agent-output-wrap").style.display = "none";
+  document.getElementById("reward-bars").innerHTML = `<div style="color:var(--muted);font-size:12px;">No steps yet.</div>`;
+
+  const seed = Number(document.getElementById("seed-input").value || 0);
+  try {
+    const [rRes, sRes] = await Promise.all([
+      fetch(`/reset?seed=${seed}`, { method: "POST" }),
+      fetch("/state"),
+    ]);
+    const obs = await rRes.json();
+    const state = sRes.ok ? await sRes.json() : null;
+    if (state?.opponent_profiles) oppNames = state.opponent_profiles;
+    renderObservation(obs);
+    setStatus("ok");
+  } catch { setStatus("err"); }
+  refreshPreview();
+}
+
+async function doStep() {
+  const action = { location: selLoc, strategy: selStrat, offer, signal: selSignal };
+  const text   = `<action>${JSON.stringify(action)}</action>`;
+  setStatus("busy");
+  const btn = document.getElementById("step-btn");
+  btn.textContent = "…";
+  try {
+    const r = await fetch("/step", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    const obs = await r.json();
+    const stepRew = Number(obs.reward || 0);
+    totalReward += stepRew;
+    addLogEntry(obs.timestep, action.location, action.strategy, action.offer, action.signal, stepRew);
+    renderObservation(obs, stepRew);
+
+    // particle burst from step button
+    const btnEl = document.getElementById("step-btn");
+    const rect  = btnEl.getBoundingClientRect();
+    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, stepRew);
+    setStatus("ok");
+  } catch { setStatus("err"); }
+  if (!document.getElementById("step-btn").disabled) btn.textContent = "Step ▶";
+}
+
+/* ── Keyboard shortcuts ── */
+window.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    if (playerMode === "human") doStep(); else doAutoStep();
+  }
+  if (playerMode !== "human") return;
+  if (e.key === "c") setStrategy("cooperate");
+  if (e.key === "d") setStrategy("defect");
+  if (e.key === "1") selectLoc("office");
+  if (e.key === "2") selectLoc("home");
+  if (e.key === "3") selectLoc("gym");
+  if (e.key === "4") selectLoc("social");
 });
 
-reset();
+/* ── Init ── */
+document.getElementById("new-game-btn").addEventListener("click", doReset);
+refreshPreview();
+doReset();
 </script>
 </body>
 </html>

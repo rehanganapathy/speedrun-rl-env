@@ -9,6 +9,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from hmne.grpo_data import PromptDatasetConfig, evaluate_completion, generate_prompt_rows, summarize_reward_batch
+from hmne.hf_jobs import DEFAULT_TARGET_MODULES
 from hmne.training import (
     TrainingDependencyError,
     detect_precision_kwargs,
@@ -19,15 +20,6 @@ from hmne.training import (
     trainer_processing_kwargs,
 )
 
-DEFAULT_TARGET_MODULES = [
-    "q_proj",
-    "k_proj",
-    "v_proj",
-    "o_proj",
-    "gate_proj",
-    "up_proj",
-    "down_proj",
-]
 DEFAULT_STAGE_POOLS = ["easy", "mixed", "hard", "deceptive"]
 DEFAULT_STAGE_STEPS = [50, 60, 60, 40]
 
